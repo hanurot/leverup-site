@@ -1,11 +1,10 @@
 {
- "name": "Nhật ký ăn tăng cân",
- "short_name": "Ăn tăng cân",
- "start_url": "./",
- "scope": "./",
+ "name": "LeverUp",
+ "short_name": "LeverUp",
+ "start_url": "/",
  "display": "standalone",
- "background_color": "#ffffff",
- "theme_color": "#F6B800",
+ "background_color": "#fbfaf6",
+ "theme_color": "#1C1A17",
  "lang": "vi",
  "icons": [
   {
