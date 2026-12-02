@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân tích kịch bản</title>
+<meta name="theme-color" content="#16171a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: phòng dựng phim — gọn, chính xác, như bảng EDL của editor
+   IDEA: kịch bản biến thành timeline dựng: mỗi đoạn là một clip màu
+   PICTURE: thanh timeline nhiều track + shot list theo từng đoạn
+   COLOUR and TYPE: nền than chì phòng dựng, clip màu kiểu track, đỏ playhead; Be Vietnam Pro
+   LAYOUT: cột trái dán kịch bản, phải là kết quả theo tab; dưới 900px xếp chồng */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f2ef,#16171a);--panel:light-dark(#ffffff,#1f2125);--line:light-dark(#dddbd5,#2e3137);
+--ink:light-dark(#18191c,#ecebe6);--mute:light-dark(#62656c,#9a9da5);
+--red:#e5402f;--c1:#3f7fe0;--c2:#28a58a;--c3:#d9a21b;--c4:#9b5bd6;--c5:#d6577f;--c6:#4aa3b8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding:22px max(4vw,16px) 14px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h1 b{color:var(--red)}
+header p{margin:0;color:var(--mute);font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;padding:20px max(4vw,16px) 48px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:340px;resize:vertical;font:16px/1.6 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+textarea:focus,select:focus,button:focus-visible,input:focus{outline:2px solid var(--c1);outline-offset:1px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:13px;margin:8px 0 14px;font-family:"JetBrains Mono",monospace}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+select,input[type=text]{width:100%;min-height:44px;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px}
+button{min-height:44px;font:700 15px inherit;font-family:inherit;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff;width:100%;font-size:16px}
+button:disabled{opacity:.55;cursor:wait}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns button{flex:1 1 auto}
+.status{font-size:13px;color:var(--mute);margin-top:10px;min-height:20px}
+.status.err{color:var(--red)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:-4px -4px 16px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);flex:none}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.view[hidden]{display:none}
+h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+h3{font-size:16px;margin:0 0 6px}
+.lead{font-size:18px;font-weight:500;margin:0 0 14px;text-wrap:pretty}
+.goal{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.goal div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.goal small{display:block;color:var(--mute);font-size:13px}
+.tl{display:flex;height:56px;border-radius:6px;overflow:hidden;margin:6px 0 4px;position:relative;background:var(--bg)}
+.tl span{display:flex;align-items:flex-end;padding:4px 6px;font-size:13px;color:#fff;font-weight:700;border-right:2px solid var(--panel);overflow:hidden;white-space:nowrap;cursor:pointer}
+.tl span:hover{filter:brightness(1.12)}
+.tl i{position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);animation:ph 6s linear infinite}
+@keyframes ph{to{left:100%}}
+@media(prefers-reduced-motion:reduce){.tl i{animation:none}}
+.ruler{display:flex;justify-content:space-between;font:13px "JetBrains Mono",monospace;color:var(--mute);margin-bottom:16px}
+.seg{border:1px solid var(--line);border-left:6px solid var(--k);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.seg .q{color:var(--mute);font-size:14px;font-style:italic;margin:2px 0 10px}
+.shot{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 12px;padding:8px 0;border-top:1px dashed var(--line)}
+.tag{font-size:13px;font-weight:700;color:var(--k)}
+.shot code{font:13px "JetBrains Mono",monospace;background:var(--bg);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere;cursor:pointer}
+.extra{font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:520px){.shot{grid-template-columns:minmax(0,1fr)}}
+.kw{display:flex;flex-wrap:wrap;gap:8px}
+.kw span{border-radius:999px;padding:4px 12px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.kw span b{font-weight:700}
+.kw span small{color:var(--mute);margin-left:6px}
+.hook{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.hook p{font-size:18px;font-weight:700;margin:4px 0 6px;line-height:1.35}
+.hook small{color:var(--mute);display:block}
+.pill{font-size:13px;font-weight:700;color:var(--red)}
+.empty{color:var(--mute);text-align:center;padding:60px 10px}
+.empty svg{width:min(320px,90%);height:auto;margin-bottom:12px}
+.mini{min-height:36px;font-size:13px;padding:0 10px}
+details.ai{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:14px;background:var(--bg)}
+details.ai summary{cursor:pointer;font-weight:700;font-size:14px;min-height:28px}
+details.ai .row{margin:10px 0 6px}
+details.ai p{font-size:13px;color:var(--mute);margin:4px 0 0}
+details.ai a{color:var(--c1)}
+input[type=password]{width:100%;min-height:44px;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.home{color:var(--mute);font-size:14px;text-decoration:none;margin-left:auto}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Script <b>→</b> Timeline</h1>
+  <p>Dán kịch bản, nhận từ khóa, shot list gợi ý hình ảnh, tóm tắt, mục tiêu video và hook.</p>
+  <a class="home" href="../">← LeverUp</a>
+</header>
+<main>
+  <section class="card">
+    <label for="script">Kịch bản</label>
+    <textarea id="script" placeholder="Dán toàn bộ kịch bản / lời thoại vào đây…"></textarea>
+    <div class="meta"><span id="mWords">0 từ</span><span id="mDur">~0:00 đọc</span><span id="mPara">0 đoạn</span></div>
+    <div class="row">
+      <div><label for="plat">Nền tảng</label>
+        <select id="plat"><option>YouTube dài (16:9)</option><option>YouTube Shorts / TikTok / Reels (9:16)</option><option>Facebook video</option><option>Quảng cáo sản phẩm</option></select></div>
+      <div><label for="style">Phong cách dựng</label>
+        <select id="style"><option>Faceless / B-roll + voice</option><option>Talking head + chèn hình</option><option>Documentary điện ảnh</option><option>Countdown / Top N</option><option>Motion graphics / explainer</option></select></div>
+      <div><label for="outLang">Từ khóa tìm ảnh</label>
+        <select id="outLang"><option value="en">Tiếng Anh (Pexels, Storyblocks)</option><option value="vi">Tiếng Việt</option></select></div>
+    </div>
+    <details class="ai" id="aiBox">
+      <summary id="aiSum">Cài đặt AI</summary>
+      <div class="row">
+        <div><label for="prov">Nhà cung cấp</label>
+          <select id="prov"><option value="gemini">Google Gemini (có gói miễn phí)</option><option value="claude">Claude (Anthropic API)</option></select></div>
+        <div><label for="model">Model</label><input type="text" id="model" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <label for="key">API key</label>
+      <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="Dán API key vào đây">
+      <p id="keyHelp"></p>
+      <p>Key chỉ lưu trong trình duyệt của máy này và gửi thẳng tới nhà cung cấp AI, không qua máy chủ nào khác.</p>
+    </details>
+    <button class="go" id="go">Phân tích kịch bản</button>
+    <div class="btns">
+      <button id="sampleBtn" class="mini">Dán kịch bản mẫu</button>
+      <button id="clearBtn" class="mini">Xóa</button>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="card" id="out">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="ov" aria-selected="true">Tổng quan</button>
+      <button role="tab" data-t="vis" aria-selected="false">Gợi ý hình ảnh</button>
+      <button role="tab" data-t="kw" aria-selected="false">Từ khóa</button>
+      <button role="tab" data-t="hook" aria-selected="false">Hook</button>
+    </div>
+    <div id="empty" class="empty">
+      <svg viewBox="0 0 320 120" aria-hidden="true">
+        <rect x="0" y="10" width="320" height="30" rx="4" fill="var(--bg)"/>
+        <rect x="4" y="14" width="70" height="22" rx="3" fill="var(--c1)"/><rect x="78" y="14" width="110" height="22" rx="3" fill="var(--c2)"/><rect x="192" y="14" width="56" height="22" rx="3" fill="var(--c3)"/><rect x="252" y="14" width="64" height="22" rx="3" fill="var(--c4)"/>
+        <rect x="0" y="48" width="320" height="22" rx="4" fill="var(--bg)"/>
+        <rect x="30" y="52" width="60" height="14" rx="3" fill="var(--c6)" opacity=".7"/><rect x="150" y="52" width="90" height="14" rx="3" fill="var(--c5)" opacity=".7"/>
+        <rect x="0" y="78" width="320" height="22" rx="4" fill="var(--bg)"/>
+        <rect x="4" y="82" width="312" height="14" rx="3" fill="var(--mute)" opacity=".35"/>
+        <rect x="118" y="2" width="2" height="108" fill="var(--red)"/><path d="M112 0h14l-7 8z" fill="var(--red)"/>
+      </svg>
+      <div>Dán kịch bản bên trái rồi bấm <b>Phân tích</b>.<br>Kết quả sẽ hiện thành timeline dựng ở đây.</div>
+    </div>
+    <div class="view" id="v-ov" hidden></div>
+    <div class="view" id="v-vis" hidden></div>
+    <div class="view" id="v-kw" hidden></div>
+    <div class="view" id="v-hook" hidden></div>
+    <div class="btns" id="exportRow" hidden>
+      <button id="copyAll">Sao chép toàn bộ (Markdown)</button>
+      <button id="copyShots">Sao chép shot list</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
+const STOP = new Set(('và của là có cho với những các một được này đó khi thì mà nhưng không trong ra vào lên xuống đã đang sẽ rất cũng như để từ về theo tại bạn tôi chúng ta họ nó mình người ai gì nào đây kia vậy thế nên nếu vì do bởi hay hoặc lại còn đều chỉ nữa rồi thôi nhé ạ à ừ ơi the a an and of to in is it that for on with as are this be at by or from you your we our they their was were will can has have had not but so if then than more most just about into over').split(' '));
+let data = null, busy = false;
+
+const ta = $('#script');
+try { ta.value = localStorage.getItem('sa_script') || ''; } catch(e) {}
+const stats = () => {
+  const t = ta.value.trim(), w = t ? t.split(/\s+/).length : 0;
+  const sec = Math.round(w / 2.6);
+  $('#mWords').textContent = w + ' từ';
+  $('#mDur').textContent = '~' + Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0') + ' đọc';
+  $('#mPara').textContent = (t ? t.split(/\n\s*\n|\n/).filter(x=>x.trim()).length : 0) + ' đoạn';
+  try { localStorage.setItem('sa_script', ta.value); } catch(e) {}
+  return {w, sec};
+};
+ta.addEventListener('input', stats); stats();
+
+const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1400); };
+const copy = async txt => { try { await navigator.clipboard.writeText(txt); toast('Đã sao chép'); } catch(e) { toast('Không sao chép được'); } };
+const status = (m, err) => { const s=$('#status'); s.textContent=m; s.className='status'+(err?' err':''); };
+
+function localKeywords(text){
+  const words = text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>1 && !STOP.has(w));
+  const f = {};
+  for (let i=0;i<words.length;i++){
+    f[words[i]] = (f[words[i]]||0)+1;
+    if (i<words.length-1){ const b=words[i]+' '+words[i+1]; f[b]=(f[b]||0)+1.4; }
+  }
+  return Object.entries(f).filter(([k,v])=>v>=2).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([word,n])=>({word,type:'tần suất',weight:Math.round(n)}));
+}
+
+function setTab(t){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.t===t));
+  if (!data) return;
+  ['ov','vis','kw','hook'].forEach(v=>$('#v-'+v).hidden = v!==t);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.t)));
+
+function prompt(script){
+  const lang = $('#outLang').value==='en' ? 'tiếng Anh (để tìm trên Pexels, Pixabay, Storyblocks)' : 'tiếng Việt';
+  return `Bạn là biên tập viên video và chuyên gia nội dung. Phân tích kịch bản dưới đây.
+Nền tảng: ${$('#plat').value}. Phong cách dựng: ${$('#style').value}.
+Trả lời CHỈ bằng một đối tượng JSON hợp lệ (không markdown, không giải thích), viết nội dung bằng tiếng Việt, riêng trường "search" viết bằng ${lang}. Cấu trúc:
+{
+ "title": "tiêu đề gợi ý cho video",
+ "one_liner": "1 câu nói video về gì",
+ "summary": "tóm tắt nội dung 4-6 câu",
+ "key_points": ["ý chính 1", "..."],
+ "goal": {"primary":"mục tiêu chính của video (giáo dục/giải trí/bán hàng/xây thương hiệu...) và giải thích ngắn","audience":"khán giả mục tiêu","emotion":"cảm xúc muốn khán giả cảm thấy","tone":"giọng điệu","cta":"hành động muốn người xem làm","retention_tip":"1 lời khuyên giữ chân người xem"},
+ "keywords": [{"word":"từ khóa tiếng Việt","en":"bản dịch tiếng Anh tự nhiên của từ khóa","type":"chủ đề|nhân vật|địa điểm|vật thể|cảm xúc|SEO","weight":1-10}],
+ "seo_tags": ["tag1","..."],
+ "segments": [{"title":"tên đoạn ngắn","quote":"trích 1 câu đầu của đoạn trong kịch bản","seconds":số giây ước tính khi đọc,"mood":"không khí","shots":[{"type":"B-roll|Stock video|Ảnh AI|Text overlay|Motion graphic|Ảnh tư liệu|Screen record","desc":"mô tả cụ thể khung hình cần chèn, góc máy, chuyển động","search":"từ khóa tìm kiếm"}],"sfx":"gợi ý âm thanh/nhạc","transition":"gợi ý chuyển cảnh"}],
+ "hooks": [{"style":"Câu hỏi|Gây sốc|Tò mò|Nỗi đau|Kết quả trước|Phản trực giác|Câu chuyện","text":"câu hook nói trong 3 giây đầu","visual":"hình ảnh mở đầu đi kèm"}]
+}
+Yêu cầu: chia kịch bản thành các đoạn theo mạch nội dung (bao phủ TOÀN BỘ kịch bản, theo thứ tự), mỗi đoạn 2-4 shot. 15-25 keywords. 6 hook đa dạng phong cách, ngắn, mạnh, hợp nền tảng.
+
+KỊCH BẢN:
+"""
+${script}
+"""`;
+}
+
+function parseJSON(text){
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  if (a<0||b<a) throw new Error('Không đọc được kết quả');
+  return JSON.parse(text.slice(a,b+1));
+}
+
+const arr = v => Array.isArray(v) ? v : [];
+function render(){
+  const d = data, g = d.goal || {};
+  $('#empty').hidden = true; $('#exportRow').hidden = false;
+  const segs = arr(d.segments);
+  const total = segs.reduce((s,x)=>s+(+x.seconds||10),0) || 1;
+  const fmt = s => Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+
+  $('#v-ov').innerHTML = `
+    <h2>${esc(d.title||'Tóm tắt')}</h2>
+    <p class="lead">${esc(d.one_liner)}</p>
+    <div class="tl">${segs.map((s,i)=>`<span data-i="${i}" title="${esc(s.title)}" style="flex:${+s.seconds||10};background:${COLORS[i%6]}">${i+1}</span>`).join('')}<i></i></div>
+    <div class="ruler"><span>0:00</span><span>${segs.length} đoạn</span><span>${fmt(total)}</span></div>
+    <h3>Tóm tắt nội dung</h3><p>${esc(d.summary)}</p>
+    ${arr(d.key_points).length?`<h3>Ý chính</h3><ul>${arr(d.key_points).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+    <h3>Mục tiêu video</h3>
+    <div class="goal">
+      ${[['Mục tiêu chính',g.primary],['Khán giả',g.audience],['Cảm xúc',g.emotion],['Giọng điệu',g.tone],['Kêu gọi hành động',g.cta],['Giữ chân người xem',g.retention_tip]]
+        .filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small>${esc(v)}</div>`).join('')}
+    </div>`;
+  $('#v-ov').querySelectorAll('.tl span').forEach(s=>s.addEventListener('click',()=>{ setTab('vis'); document.getElementById('seg'+s.dataset.i)?.scrollIntoView({behavior:'smooth',block:'start'}); }));
+
+  let t0 = 0;
+  $('#v-vis').innerHTML = `<div class="tl">${segs.map((s,i)=>`<span data-i="${i}" style="flex:${+s.seconds||10};background:${COLORS[i%6]}">${esc(s.title)}</span>`).join('')}</div><div class="ruler"><span>0:00</span><span>${fmt(total)}</span></div>` +
+    segs.map((s,i)=>{ const st=t0; t0+= +s.seconds||10; return `
+    <div class="seg" id="seg${i}" style="--k:${COLORS[i%6]}">
+      <h3>${i+1}. ${esc(s.title)} <small style="color:var(--mute);font-weight:500">· ${fmt(st)}–${fmt(t0)}${s.mood?' · '+esc(s.mood):''}</small></h3>
+      ${s.quote?`<div class="q">“${esc(s.quote)}”</div>`:''}
+      ${arr(s.shots).map(sh=>`<div class="shot"><span class="tag">${esc(sh.type)}</span><div>${esc(sh.desc)}${sh.search?`<br><code data-c="${esc(sh.search)}" title="Bấm để sao chép">${esc(sh.search)}</code>`:''}</div></div>`).join('')}
+      ${(s.sfx||s.transition)?`<div class="extra">${s.sfx?'🔊 '+esc(s.sfx):''}${s.sfx&&s.transition?' · ':''}${s.transition?'↔ '+esc(s.transition):''}</div>`:''}
+    </div>`; }).join('');
+  $('#v-vis').querySelectorAll('code[data-c]').forEach(c=>c.addEventListener('click',()=>copy(c.dataset.c)));
+  $('#v-vis').querySelectorAll('.tl span').forEach(s=>s.addEventListener('click',()=>document.getElementById('seg'+s.dataset.i)?.scrollIntoView({behavior:'smooth',block:'start'})));
+
+  const kws = arr(d.keywords).sort((a,b)=>(b.weight||0)-(a.weight||0));
+  const loc = localKeywords(ta.value);
+  $('#v-kw').innerHTML = `
+    <h2>Từ khóa AI lọc</h2>
+    <div class="kw">${kws.map(k=>`<span style="font-size:${13+Math.min(+k.weight||1,10)*0.6}px"><b>${esc(k.word)}</b>${k.en?` <span style="border:0;padding:0;background:none;color:var(--c1);font-weight:500">/ ${esc(k.en)}</span>`:''}<small>${esc(k.type)}</small></span>`).join('')}</div>
+    <div class="btns"><button class="mini" id="copyVi">Sao chép từ khóa tiếng Việt</button><button class="mini" id="copyEn">Sao chép từ khóa tiếng Anh</button></div>
+    ${arr(d.seo_tags).length?`<h3 style="margin-top:20px">Tag SEO</h3><div class="kw">${arr(d.seo_tags).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+    <div class="btns"><button class="mini" id="copyTags">Sao chép tag</button></div>`:''}
+    <h3 style="margin-top:20px">Từ xuất hiện nhiều nhất trong kịch bản</h3>
+    <div class="kw">${loc.length?loc.map(k=>`<span><b>${esc(k.word)}</b><small>×${k.weight}</small></span>`).join(''):'<span>Chưa đủ dữ liệu</span>'}</div>`;
+  $('#copyTags')?.addEventListener('click',()=>copy(arr(d.seo_tags).join(', ')));
+  $('#copyVi').addEventListener('click',()=>copy(kws.map(k=>k.word).join(', ')));
+  $('#copyEn').addEventListener('click',()=>copy(kws.map(k=>k.en||k.word).join(', ')));
+
+  renderHooks();
+}
+
+function renderHooks(){
+  $('#v-hook').innerHTML = `<h2>Hook mở đầu</h2>` + arr(data.hooks).map((h,i)=>`
+    <div class="hook"><span class="pill">${esc(h.style)}</span><p>${esc(h.text)}</p>
+    ${h.visual?`<small>🎬 ${esc(h.visual)}</small>`:''}
+    <div class="btns"><button class="mini" data-h="${i}">Sao chép</button></div></div>`).join('') +
+    `<div class="btns"><button id="moreHooks">Tạo thêm 6 hook khác</button></div>`;
+  $('#v-hook').querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>copy(data.hooks[b.dataset.h].text)));
+  $('#moreHooks').addEventListener('click', moreHooks);
+}
+
+const DEF = {gemini:'gemini-2.5-flash', claude:'claude-sonnet-5-5'};
+const HELP = {gemini:'Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (đăng nhập Google → Create API key).',
+  claude:'Lấy key tại <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (tính phí theo lượt dùng).'};
+const ls = (k,v) => { try { if (v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); } catch(e) { return null; } };
+const cfg = () => ({prov:$('#prov').value, key:$('#key').value.trim(), model:$('#model').value.trim() || DEF[$('#prov').value]});
+function loadCfg(){
+  const p = ls('sa_prov') || 'gemini'; $('#prov').value = p;
+  $('#key').value = ls('sa_key_'+p) || ''; $('#model').value = ls('sa_model_'+p) || DEF[p];
+  $('#keyHelp').innerHTML = HELP[p];
+  $('#aiSum').textContent = $('#key').value ? 'Cài đặt AI · ' + (p==='gemini'?'Gemini':'Claude') + ' ✓' : 'Cài đặt AI · chưa có API key';
+  $('#aiBox').open = !$('#key').value;
+}
+$('#prov').addEventListener('change',()=>{ ls('sa_prov',$('#prov').value); loadCfg(); $('#aiBox').open = true; });
+$('#key').addEventListener('change',()=>{ ls('sa_key_'+$('#prov').value,$('#key').value.trim()); loadCfg(); });
+$('#model').addEventListener('change',()=>ls('sa_model_'+$('#prov').value,$('#model').value.trim()));
+loadCfg();
+
+async function ai(text){
+  const c = cfg();
+  if (!c.key) { $('#aiBox').open = true; $('#key').focus(); throw new Error('Chưa nhập API key trong "Cài đặt AI".'); }
+  let r, j;
+  if (c.prov==='gemini'){
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`, {
+      method:'POST', headers:{'content-type':'application/json','x-goog-api-key':c.key},
+      body: JSON.stringify({contents:[{role:'user',parts:[{text}]}], generationConfig:{responseMimeType:'application/json', maxOutputTokens:32768, temperature:0.7}})});
+    j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error?.message || ('HTTP ' + r.status));
+    const cand = j.candidates?.[0];
+    return {text:(cand?.content?.parts||[]).map(p=>p.text||'').join(''), truncated: cand?.finishReason==='MAX_TOKENS'};
+  }
+  r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',
+    headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body: JSON.stringify({model:c.model, max_tokens:16000, messages:[{role:'user',content:text}]})});
+  j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error?.message || ('HTTP ' + r.status));
+  return {text:(j.content||[]).map(p=>p.text||'').join(''), truncated: j.stop_reason==='max_tokens'};
+}
+const tick = label => { const t0=Date.now(); const id=setInterval(()=>status(label+' '+Math.round((Date.now()-t0)/1000)+'s'),1000); return ()=>clearInterval(id); };
+
+async function analyze(){
+  const script = ta.value.trim();
+  if (script.split(/\s+/).length < 15) { status('Kịch bản quá ngắn — dán ít nhất vài câu.', true); return; }
+  if (busy) return;
+  busy = true; $('#go').disabled = true; $('#go').textContent = 'Đang phân tích…';
+  status('Đang phân tích…');
+  const stop = tick('Đang phân tích… (thường 20–60 giây)');
+  try {
+    const r = await ai(prompt(script));
+    data = parseJSON(r.text);
+    render(); setTab('ov');
+    status(r.truncated ? 'Kết quả bị cắt bớt do kịch bản dài — thử chia kịch bản làm 2 phần.' : 'Xong. Bấm vào từng clip trên timeline để xem shot list.', r.truncated);
+  } catch(e) {
+    status('Lỗi: ' + (e?.message || 'không phân tích được'), true);
+  } finally { stop(); busy = false; $('#go').disabled = false; $('#go').textContent = 'Phân tích kịch bản'; }
+}
+
+async function moreHooks(){
+  if (busy || !data) return;
+  busy = true; const b = $('#moreHooks'); b.disabled = true; b.textContent = 'Đang tạo…';
+  try {
+    const r = await ai(`Kịch bản video (${$('#plat').value}):\n"""${ta.value.trim().slice(0,6000)}"""\n\nCác hook đã có: ${JSON.stringify(arr(data.hooks).map(h=>h.text))}\nViết 6 hook MỚI, khác hẳn, bằng tiếng Việt, ngắn, nói được trong 3 giây. Trả lời CHỈ JSON: {"hooks":[{"style":"...","text":"...","visual":"hình ảnh mở đầu"}]}`);
+    const j = parseJSON(r.text);
+    data.hooks = arr(j.hooks).concat(arr(data.hooks));
+    renderHooks(); setTab('hook');
+  } catch(e) { status('Không tạo thêm được hook: ' + (e?.message||''), true); b.disabled=false; b.textContent='Tạo thêm 6 hook khác'; }
+  finally { busy = false; }
+}
+
+function toMarkdown(shotsOnly){
+  const d = data, g = d.goal||{}; let m = '';
+  if (!shotsOnly){
+    m += `# ${d.title||'Phân tích kịch bản'}\n\n${d.one_liner||''}\n\n## Tóm tắt\n${d.summary||''}\n\n`;
+    if (arr(d.key_points).length) m += arr(d.key_points).map(p=>'- '+p).join('\n')+'\n\n';
+    m += `## Mục tiêu video\n- Mục tiêu: ${g.primary||''}\n- Khán giả: ${g.audience||''}\n- Cảm xúc: ${g.emotion||''}\n- Giọng điệu: ${g.tone||''}\n- CTA: ${g.cta||''}\n- Giữ chân: ${g.retention_tip||''}\n\n`;
+    m += `## Từ khóa\n${arr(d.keywords).map(k=>k.en?`${k.word} / ${k.en}`:k.word).join('\n')}\n\n## Tag SEO\n${arr(d.seo_tags).join(', ')}\n\n`;
+    m += `## Hook\n${arr(d.hooks).map(h=>`- [${h.style}] ${h.text} — 🎬 ${h.visual||''}`).join('\n')}\n\n`;
+  }
+  m += `## Shot list\n`;
+  arr(d.segments).forEach((s,i)=>{
+    m += `\n### ${i+1}. ${s.title} (~${s.seconds||'?'}s)\n> ${s.quote||''}\n`;
+    arr(s.shots).forEach(sh=> m += `- **${sh.type}**: ${sh.desc} — tìm: \`${sh.search||''}\`\n`);
+    if (s.sfx) m += `- Âm thanh: ${s.sfx}\n`;
+    if (s.transition) m += `- Chuyển cảnh: ${s.transition}\n`;
+  });
+  return m;
+}
+
+$('#go').addEventListener('click', analyze);
+$('#copyAll').addEventListener('click', ()=>data && copy(toMarkdown(false)));
+$('#copyShots').addEventListener('click', ()=>data && copy(toMarkdown(true)));
+$('#clearBtn').addEventListener('click', ()=>{ ta.value=''; stats(); ta.focus(); });
+$('#sampleBtn').addEventListener('click', ()=>{
+  ta.value = `Năm 1971, một người đàn ông mua vé máy bay dưới cái tên Dan Cooper. Anh ta mặc vest, đeo kính râm và gọi một ly bourbon.\n\nKhi máy bay cất cánh, anh ta đưa cho tiếp viên một mẩu giấy: trong cặp có bom. Anh ta yêu cầu 200.000 đô la và bốn chiếc dù.\n\nMáy bay hạ cánh ở Seattle, tiền và dù được giao. Hành khách được thả. Rồi máy bay lại cất cánh, bay về phía Mexico.\n\nĐâu đó trên khu rừng phía nam Washington, giữa đêm mưa, Cooper mở cửa sau và nhảy xuống. Anh ta không bao giờ được tìm thấy.\n\nFBI điều tra suốt 45 năm. Năm 1980, một cậu bé tìm thấy 5.800 đô la bị chôn bên bờ sông Columbia. Nhưng Cooper thì vẫn biến mất.\n\nCho đến hôm nay, đây vẫn là vụ cướp máy bay duy nhất chưa có lời giải trong lịch sử nước Mỹ. Theo bạn, Cooper đã sống sót hay không? Bình luận bên dưới nhé.`;
+  stats();
+});
+}
+</script>
+</body>
+</html>
