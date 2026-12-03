@@ -113,10 +113,12 @@ input[type=password]{width:100%;min-height:44px;font:16px inherit;font-family:in
       <div class="row">
         <div><label for="prov">Nhà cung cấp</label>
           <select id="prov"><option value="gemini">Google Gemini (có gói miễn phí)</option><option value="claude">Claude (Anthropic API)</option></select></div>
-        <div><label for="model">Model</label><input type="text" id="model" autocomplete="off" spellcheck="false"></div>
+        <div><label for="model">Model</label><input type="text" id="model" list="models" autocomplete="off" spellcheck="false"><datalist id="models"></datalist></div>
       </div>
       <label for="key">API key</label>
       <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="Dán API key vào đây">
+      <div class="btns"><button class="mini" id="testKey">Kiểm tra key</button></div>
+      <p id="keyMsg" style="font-weight:700"></p>
       <p id="keyHelp"></p>
       <p>Key chỉ lưu trong trình duyệt của máy này và gửi thẳng tới nhà cung cấp AI, không qua máy chủ nào khác.</p>
     </details>
@@ -292,14 +294,17 @@ function renderHooks(){
   $('#moreHooks').addEventListener('click', moreHooks);
 }
 
-const DEF = {gemini:'gemini-2.5-flash', claude:'claude-sonnet-5-5'};
+const DEF = {gemini:'gemini-3.5-flash', claude:'claude-sonnet-5-5'};
+const PREF = ['gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-flash-latest','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash'];
 const HELP = {gemini:'Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (đăng nhập Google → Create API key).',
   claude:'Lấy key tại <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (tính phí theo lượt dùng).'};
 const ls = (k,v) => { try { if (v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); } catch(e) { return null; } };
 const cfg = () => ({prov:$('#prov').value, key:$('#key').value.trim(), model:$('#model').value.trim() || DEF[$('#prov').value]});
 function loadCfg(){
   const p = ls('sa_prov') || 'gemini'; $('#prov').value = p;
-  $('#key').value = ls('sa_key_'+p) || ''; $('#model').value = ls('sa_model_'+p) || DEF[p];
+  let m = ls('sa_model_'+p);
+  if (p==='gemini' && m && /gemini-2\.[05]/.test(m)) m = null;
+  $('#key').value = ls('sa_key_'+p) || ''; $('#model').value = m || DEF[p];
   $('#keyHelp').innerHTML = HELP[p];
   $('#aiSum').textContent = $('#key').value ? 'Cài đặt AI · ' + (p==='gemini'?'Gemini':'Claude') + ' ✓' : 'Cài đặt AI · chưa có API key';
   $('#aiBox').open = !$('#key').value;
@@ -309,16 +314,54 @@ $('#key').addEventListener('change',()=>{ ls('sa_key_'+$('#prov').value,$('#key'
 $('#model').addEventListener('change',()=>ls('sa_model_'+$('#prov').value,$('#model').value.trim()));
 loadCfg();
 
-async function ai(text){
+const keyMsg = (m, ok) => { const e=$('#keyMsg'); e.textContent=m; e.style.color = ok ? 'var(--c2)' : 'var(--red)'; };
+const G = 'https://generativelanguage.googleapis.com/v1beta/';
+async function geminiModels(key){
+  const r = await fetch(G + 'models?pageSize=200&key=' + encodeURIComponent(key));
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error?.message || ('HTTP ' + r.status));
+  return (j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''));
+}
+function pickModel(list){
+  for (const p of PREF) if (list.includes(p)) return p;
+  return list.find(n=>/^gemini-[\d.]+-flash$/.test(n)) || list.find(n=>/flash/.test(n) && !/image|tts|live|audio|embed/.test(n)) || list[0];
+}
+async function fixGeminiModel(key){
+  const list = await geminiModels(key);
+  $('#models').innerHTML = list.filter(n=>/gemini/.test(n)).map(n=>`<option value="${esc(n)}">`).join('');
+  const m = pickModel(list);
+  if (m) { $('#model').value = m; ls('sa_model_gemini', m); }
+  return m;
+}
+$('#testKey').addEventListener('click', async ()=>{
+  const c = cfg(); ls('sa_key_'+c.prov, c.key);
+  if (!c.key) { keyMsg('Chưa dán key.'); return; }
+  keyMsg('Đang kiểm tra…', true);
+  try {
+    if (c.prov==='gemini') { const m = await fixGeminiModel(c.key); keyMsg('Key dùng được ✓ · model: ' + m, true); }
+    else { await ai('Trả lời đúng một chữ: OK'); keyMsg('Key dùng được ✓', true); }
+    loadCfg(); $('#aiBox').open = true;
+  } catch(e) { keyMsg('Key lỗi: ' + e.message); }
+});
+
+async function ai(text, retried){
   const c = cfg();
   if (!c.key) { $('#aiBox').open = true; $('#key').focus(); throw new Error('Chưa nhập API key trong "Cài đặt AI".'); }
   let r, j;
   if (c.prov==='gemini'){
-    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`, {
-      method:'POST', headers:{'content-type':'application/json','x-goog-api-key':c.key},
+    r = await fetch(G + 'models/' + encodeURIComponent(c.model) + ':generateContent?key=' + encodeURIComponent(c.key), {
+      method:'POST', headers:{'content-type':'application/json'},
       body: JSON.stringify({contents:[{role:'user',parts:[{text}]}], generationConfig:{responseMimeType:'application/json', maxOutputTokens:32768, temperature:0.7}})});
     j = await r.json().catch(()=>({}));
-    if (!r.ok) throw new Error(j.error?.message || ('HTTP ' + r.status));
+    if (!r.ok) {
+      const msg = j.error?.message || ('HTTP ' + r.status);
+      if (!retried && r.status!==400 && r.status!==429 || (!retried && /model|not found|not supported|access/i.test(msg))) {
+        const m = await fixGeminiModel(c.key).catch(()=>null);
+        if (m && m!==c.model) return ai(text, true);
+      }
+      if (r.status===429) throw new Error('Hết lượt miễn phí tạm thời (429). Đợi 1 phút rồi thử lại. ' + msg);
+      throw new Error(msg);
+    }
     const cand = j.candidates?.[0];
     return {text:(cand?.content?.parts||[]).map(p=>p.text||'').join(''), truncated: cand?.finishReason==='MAX_TOKENS'};
   }
