@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duong Nguyen — Video Editor</title>
+<meta name="description" content="Short-form video editor for TikTok, Reels and Shorts — talking head, podcast clips and real estate videos. Clean, Basic and Premium packages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, practical, studio-grade — a freelancer showing his craft, not hype
+   IDEA: the page behaves like an editing timeline — tracks, clips, a playhead
+   PICTURE: a 9:16 phone with live kinetic captions sitting on a colour-coded timeline
+   COLOUR and TYPE: deep ink ground, coral record accent, clip blue + sand support; Archivo 800 + Inter
+   LAYOUT: hero composition, samples, three-tier pricing, process, contact */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ee,#111215);--bg2:light-dark(#ffffff,#18191e);--ink:light-dark(#141518,#f1efea);
+--mute:light-dark(#5b5d66,#a3a5ad);--line:light-dark(#dedad2,#2a2c33);
+--acc:#ff5a3c;--blue:#3d74ff;--sand:#e8c58a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,58px);font-weight:800}
+h2{font-size:clamp(30px,3.6vw,44px);font-weight:800}
+h3{font-size:22px;font-weight:700}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,6vw,96px) max(5vw,16px)}
+.lead{color:var(--mute);font-size:17px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:16px;font-family:inherit}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.sec{border-color:var(--line);background:transparent;color:var(--ink)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{font-family:Archivo;font-weight:800;font-size:19px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.rec{width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
+.links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--mute);font-weight:500;font-size:15px;padding:6px 0}
+.links a:hover{color:var(--ink)}
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:500;color:var(--mute);margin-bottom:18px}
+.hero .lead{margin:20px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.facts b{display:block;font-family:Archivo;font-size:24px}
+.facts span{font-size:14px;color:var(--mute)}
+.stage{position:relative;background:linear-gradient(160deg,#1c1e26,#0c0d10);border-radius:28px;padding:28px 22px 22px;color:#f1efea;overflow:hidden}
+.phone{width:min(220px,52%);aspect-ratio:9/16;margin:0 auto;border-radius:26px;border:6px solid #2b2d35;position:relative;overflow:hidden;
+background:radial-gradient(120% 70% at 50% 30%,#4a5266 0%,#232733 55%,#15171d 100%);box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.phone .face{position:absolute;left:50%;top:22%;width:46%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9b48f,#a07455)}
+.phone .body{position:absolute;left:50%;bottom:-6%;width:86%;height:42%;transform:translateX(-50%);border-radius:50% 50% 0 0;background:linear-gradient(#2f3a52,#1d2433)}
+.cap{position:absolute;left:8%;right:8%;top:60%;text-align:center;font-family:Archivo;font-weight:800;line-height:1.05}
+.cap .w1,.cap .w3{display:block;font-size:13px;color:#fff;text-shadow:0 2px 6px #000}
+.cap .w2{display:block;font-size:24px;color:var(--sand);text-transform:uppercase;text-shadow:0 3px 8px #000;margin:3px 0}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.tl{margin-top:22px;background:#08090b;border-radius:14px;padding:12px;position:relative}
+.trk{display:flex;gap:3px;height:20px;margin:5px 0}
+.trk i{display:block;border-radius:4px;height:100%}
+.trk small{width:26px;flex:none;font:600 10px Inter;color:#8a8d96;align-self:center}
+.ph{position:absolute;top:6px;bottom:6px;width:2px;background:var(--acc);left:40px;animation:play 6s linear infinite}
+.ph::before{content:"";position:absolute;top:-4px;left:-5px;border:6px solid transparent;border-top-color:var(--acc)}
+@keyframes play{from{left:40px}to{left:calc(100% - 14px)}}
+/* samples */
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.thumb{aspect-ratio:9/12;position:relative;display:grid;place-items:center;color:#fff}
+.thumb.wide{aspect-ratio:16/10}
+.play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);display:grid;place-items:center}
+.play::after{content:"";border:11px solid transparent;border-left:17px solid #fff;margin-left:8px}
+.card .meta{padding:14px 16px 16px}
+.card .meta b{display:block;font-size:15px}
+.card .meta span{font-size:13px;color:var(--mute)}
+.grp{margin-bottom:40px}.grp:last-child{margin-bottom:0}
+.grp h3{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.grp h3 small{font:500 14px Inter;color:var(--mute)}
+.dot{width:12px;height:12px;border-radius:50%}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.ask{border-style:dashed;justify-content:center;align-items:center;text-align:center;padding:20px;gap:10px}
+@media(max-width:760px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+/* pricing */
+.toggle{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px}
+.toggle button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:600 14px Inter;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.tier{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:16px;position:relative}
+.tier.hot{border:2px solid var(--acc)}
+.badge{position:absolute;top:-13px;left:28px;background:var(--acc);color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:999px}
+.price{font-family:Archivo;font-weight:800;font-size:44px;line-height:1;white-space:nowrap}
+.price small{font:500 14px Inter;color:var(--mute)}
+.tier ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:15px}
+.tier li{display:flex;gap:10px}
+.tier li::before{content:"";flex:none;width:16px;height:16px;margin-top:4px;border-radius:5px;background:var(--blue);
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' stroke='black' stroke-width='2.4' fill='none'/%3E%3C/svg%3E") center/contain no-repeat}
+.tier .btn{margin-top:auto;justify-content:center}
+.spec{font-size:14px;color:var(--mute);border-top:1px dashed var(--line);padding-top:12px}
+.note{margin-top:22px;font-size:14px;color:var(--mute)}
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:s}
+.step{border-top:3px solid var(--ink);padding-top:16px}
+.step h3{font-size:19px;margin-bottom:8px}
+.step p{color:var(--mute);font-size:15px}
+.step em{font-style:normal;font-size:13px;font-weight:600;color:var(--acc);display:block;margin-bottom:6px}
+/* contact */
+.contact{background:var(--acc);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.contact .lead{color:#ffe7e1}
+.box{background:#fff;color:#141518;border-radius:20px;padding:24px;display:grid;gap:14px}
+.box label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.box input,.box select,.box textarea{font:16px Inter;padding:11px 12px;border:1.5px solid #d6d3cc;border-radius:10px;background:#fff;color:#141518;width:100%}
+.box textarea{min-height:90px;resize:vertical}
+.box .btn{background:#141518;color:#fff;justify-content:center}
+#out{font-size:14px;color:#3d3f46;white-space:pre-wrap;background:#f4f2ee;border-radius:10px;padding:12px;display:none}
+footer{padding:26px max(5vw,16px);font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.tiers{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.price{font-size:38px}}
+@media(prefers-reduced-motion:reduce){.ph,.pop{animation:none}.card{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><span class="rec"></span>Duong Nguyen</a>
+  <div class="links">
+    <a href="#work">Work</a><a href="#packages">Packages</a><a href="#process">Process</a><a href="#contact">Contact</a>
+  </div>
+  <a class="btn pri" href="#contact" style="min-height:40px;padding:0 16px">Get a quote</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+  <div>
+    <div class="tag"><span class="rec"></span>Available for new clients · Vietnam (UTC+7)</div>
+    <h1>Short-form edits that keep people watching.</h1>
+    <p class="lead">I turn your raw footage into scroll-stopping TikToks, Reels and YouTube Shorts. Pick a style — Clean, Basic or Premium — and I handle the rest.</p>
+    <div class="cta">
+      <a class="btn pri" href="#packages">See packages</a>
+      <a class="btn sec" href="#work">Watch samples</a>
+    </div>
+    <div class="facts">
+      <div><b>2 yrs</b><span>editing experience</span></div>
+      <div><b>24–48h</b><span>first cut</span></div>
+      <div><b>9:16 · 16:9</b><span>every platform</span></div>
+    </div>
+  </div>
+  <div class="stage" aria-label="Preview of a vertical video with animated captions on an editing timeline">
+    <div class="phone">
+      <div class="face"></div><div class="body"></div>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="tl" aria-hidden="true">
+      <div class="trk"><small>T1</small><i style="flex:2;background:#e8c58a"></i><i style="flex:1.2;background:#e8c58a"></i><i style="flex:2.4;background:#e8c58a"></i><i style="flex:1;background:#e8c58a"></i></div>
+      <div class="trk"><small>V2</small><i style="flex:1;background:transparent"></i><i style="flex:1.4;background:#ff5a3c"></i><i style="flex:2;background:transparent"></i><i style="flex:1.2;background:#ff5a3c"></i></div>
+      <div class="trk"><small>V1</small><i style="flex:1.6;background:#3d74ff"></i><i style="flex:.9;background:#3d74ff"></i><i style="flex:2.1;background:#3d74ff"></i><i style="flex:1.5;background:#3d74ff"></i><i style="flex:.8;background:#3d74ff"></i></div>
+      <div class="trk"><small>A1</small><i style="flex:1;background:#2fae7a"></i></div>
+      <div class="ph"></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band" id="work"><div class="wrap">
+  <div class="head">
+    <div><h2>Work by style</h2><p class="lead" style="margin-top:10px">Four examples of each style. Tap a clip to watch it on Google Drive.</p></div>
+  </div>
+  <div id="samples"></div>
+</div></section>
+
+<section class="band" id="packages" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="head">
+    <div><h2>Three styles, one simple price list</h2><p class="lead" style="margin-top:10px">Any topic, any niche — choose how polished you want it. Prices are per finished video up to 60 seconds, vertical or horizontal.</p></div>
+    <div class="toggle" role="group" aria-label="Billing" id="bill">
+      <button type="button" data-q="1" aria-pressed="true">Single video</button>
+      <button type="button" data-q="10" aria-pressed="false">Pack of 10 · save 15%</button>
+    </div>
+  </div>
+  <div class="tiers" id="tiers"></div>
+  <p class="note">Not sure yet? Start with one short paid test clip at a reduced rate so you can check my style before committing.</p>
+</div></section>
+
+<section class="band" id="process"><div class="wrap">
+  <h2 style="margin-bottom:34px">How we work</h2>
+  <div class="steps">
+    <div class="step"><em>Step 1</em><h3>Send your footage</h3><p>Share a Google Drive or Dropbox link plus any references, brand fonts and colours.</p></div>
+    <div class="step"><em>Step 2</em><h3>First cut in 24–48h</h3><p>You get a private preview link. Everything is handled by message — no calls needed.</p></div>
+    <div class="step"><em>Step 3</em><h3>Revisions</h3><p>Leave notes with timestamps. I apply them quickly within your package's revision rounds.</p></div>
+    <div class="step"><em>Step 4</em><h3>Final delivery</h3><p>Upload-ready MP4 in 1080p (or 4K for real estate), named and sized for each platform.</p></div>
+  </div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="wrap">
+  <div>
+    <h2>Let's make your next video.</h2>
+    <p class="lead" style="margin-top:14px">Tell me what you're posting and how often. I reply within a few hours, 7am to midnight Vietnam time, and can shift to your working hours.</p>
+    <p style="margin-top:22px;font-weight:600">Email: hanurot@gmail.com</p>
+  </div>
+  <form class="box" id="f">
+    <label>Your name<input id="fn" required autocomplete="name"></label>
+    <label>Package
+      <select id="fp"></select>
+    </label>
+    <label>About your project<textarea id="fm" placeholder="Platform, video length, how many per week…"></textarea></label>
+    <button class="btn" type="submit">Prepare my message</button>
+    <div id="out" aria-live="polite"></div>
+  </form>
+</div></section>
+
+<footer><div class="wrap"><span>© 2026 Duong Nguyen · Video editor</span><span>Edited in DaVinci Resolve</span></div></footer>
+
+<script>
+{
+const D='https://drive.google.com/file/d/';
+const samples={
+ Premium:[
+  ['1_FHRaDwKyJ6W8eI53uQKroVNuIN7A7BM','Agency talking head','Focus intro, motion graphics','#3d74ff'],
+  ['11j69XvhD7kiNM2bQsP5gBUkaGmtr_YeN','Kinetic text short','Big animated kinetic captions','#ff5a3c'],
+  ['1kqVs5UYX2aXI5oKG7hTxtk-HW9BIEE4s','Agency promo','Overlays, pacing, sound design','#33384a'],
+  null],
+ Basic:[
+  ['1jybd9qWjvY46T8j374GEtzwjXQdorcie','Online fitness coach','Animated captions, B-roll, music','#b0432b'],
+  ['15vmH65w5c8lKRrN8AH2i3Y9FUzR0MqM3','Fitness short','Zooms, captions, sound effects','#8a3a22'],
+  ['1eDKPF_KCPMNgoRhgBeCsG3MbNDD0PIBa','Property tour','Transitions, text callouts, music','#1d5a50'],
+  ['1vh60RUMgiZX3_IyV-uPXGfTj2VOOOWov','Property highlights','Beat-synced cuts','#24524a']],
+ Clean:[
+  ['14TpwqRNSKl-BJw2au4wE4u_v1FHaRuxr','Podcast clip','Tight cuts, clean captions','#2b3a5c'],
+  ['1b5vRD--r3odK1pwKLYXYqCeUlZTMMLUP','Podcast short','Multi-speaker cut','#7a4b2f'],
+  ['1gyxcq9masRLtMK2JEKopWcG_EeY0v5ls','Podcast highlight','Simple readable captions','#3e4a3a'],
+  ['1JjE8iUvE3UxuPoRGQD0407ASwJAcGryb','Creator talking head','Vietnamese captions','#5a4a8a']]
+};
+const tagC={Clean:'#6b7280',Basic:'#3d74ff',Premium:'#ff5a3c'};
+const sub={Premium:'Kinetic text, motion graphics, custom hooks',Basic:'Animated captions, zooms, B-roll, music',Clean:'Tight cuts, simple captions, clean audio'};
+const card=x=>x?`<a class="card" href="${D+x[0]}/view" target="_blank" rel="noopener"><div class="thumb" style="background:${x[3]}"><div class="play"></div></div><div class="meta"><b>${x[1]}</b><span>${x[2]}</span></div></a>`
+ :`<a class="card ask" href="#contact" data-pick="Not sure yet — paid test clip"><b style="font-family:Archivo;font-size:18px">Your video here</b><span style="font-size:14px;color:var(--mute)">Send one clip and get it back in this style as a small paid test.</span></a>`;
+document.getElementById('samples').innerHTML=Object.keys(samples).map(k=>`<div class="grp"><h3><span class="dot" style="background:${tagC[k]}"></span>${k} <small>${sub[k]}</small></h3><div class="grid4">${samples[k].map(card).join('')}</div></div>`).join('');
+
+const short=[
+ {n:'Clean',p:15,d:'Simple, tidy edits that let your content speak.',spec:'Up to 60s · 1 revision · 48h',f:['Remove pauses, filler words and mistakes','Simple readable captions','Audio cleanup and level balancing','Export in 9:16 or 16:9']},
+ {n:'Basic',p:30,hot:1,d:'The everyday style for steady posting and better retention.',spec:'Up to 60s · 2 revisions · 48h',f:['Everything in Clean','Animated word-by-word captions','Punch-in zooms and retention pacing','B-roll, text callouts and highlights','Background music and sound effects']},
+ {n:'Premium',p:50,d:'Full treatment for ads, launches and hero content.',spec:'Up to 60s · 3 revisions · 24–48h',f:['Everything in Basic','Kinetic text and motion-graphic overlays','Custom hook intro (focus frame, blur, reveal)','Detailed sound design','Your brand fonts and colours applied']}
+];
+let q=1;
+const fmt=p=>q===1?`$${p}<small> / video</small>`:`$${Math.round(p*10*.85)}<small> / 10 videos</small>`;
+const tier=t=>`<div class="tier${t.hot?' hot':''}">${t.hot?'<span class="badge">Most popular</span>':''}<h3>${t.n}</h3><p style="color:inherit;opacity:.8;font-size:15px">${t.d}</p><div class="price">${fmt(t.p)}</div><ul>${t.f.map(x=>`<li>${x}</li>`).join('')}</ul><p class="spec">${t.spec}</p><a class="btn pri" href="#contact" data-pick="${t.n}">Choose ${t.n}</a></div>`;
+const render=()=>{document.getElementById('tiers').innerHTML=short.map(tier).join('')};
+render();
+document.querySelectorAll('#bill button').forEach(b=>b.addEventListener('click',()=>{
+  q=+b.dataset.q;document.querySelectorAll('#bill button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();}));
+
+const sel=document.getElementById('fp');
+sel.innerHTML=['Not sure yet — paid test clip',...short.map(t=>t.n)].map(o=>`<option>${o}</option>`).join('');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if(!a)return;
+  const o=[...sel.options].find(o=>o.text===a.dataset.pick);if(o)sel.value=o.text;});
+
+const out=document.getElementById('out');
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
+  const msg=`Hi Duong,\n\nI'm ${document.getElementById('fn').value.trim()}. I'm interested in: ${sel.value}.\n\n${document.getElementById('fm').value.trim()}`;
+  out.style.display='block';out.textContent='Copy this and send it to hanurot@gmail.com:\n\n'+msg;
+  try{navigator.clipboard.writeText(msg).then(()=>{out.textContent='Copied to your clipboard — paste it into an email to hanurot@gmail.com:\n\n'+msg},()=>{})}catch(err){}
+});
+
+const lines=[['Stop scrolling','THIS','changes everything'],['Most editors','MISS','the first 3 seconds'],['Here is how I','HOOK','your viewers']];
+let i=0;const cap=document.getElementById('cap');
+const show=()=>{const l=lines[i++%lines.length];cap.innerHTML=`<span class="w1 pop">${l[0]}</span><span class="w2 pop" style="animation-delay:.15s">${l[1]}</span><span class="w3 pop" style="animation-delay:.3s">${l[2]}</span>`};
+show();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(show,2200);
+}
+</script>
+</body>
+</html>
