@@ -52,7 +52,7 @@ h1 span{display:block}
 .cover:hover img{transform:translateY(-4px)}
 .cover b{display:block;font-size:calc(16.5*var(--u));line-height:1.2;margin-top:calc(11*var(--u))}
 .cover small{display:block;font-size:max(13px,calc(10.8*var(--u)))}
-.contact{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .55em;background:var(--k);color:#fff;border-radius:calc(23*var(--u));font-weight:700;font-size:max(15px,calc(11.3*var(--u)));letter-spacing:.05em;padding:calc(9*var(--u)) 20px;margin-top:calc(14*var(--u))}
+.contact{font-style:normal;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .55em;background:var(--k);color:#fff;border-radius:calc(23*var(--u));font-weight:700;font-size:max(15px,calc(11.3*var(--u)));letter-spacing:.05em;padding:calc(9*var(--u)) 20px;margin-top:calc(14*var(--u))}
 .contact a,.contact span{padding:5px 0}
 .contact a:hover{color:var(--gold)}
 
@@ -80,8 +80,8 @@ h1 span{display:block}
 /* player */
 dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(8,8,8,.94);color:#fff}
 dialog[open]{display:grid;place-items:center}
-dialog video{display:block;height:min(100dvh - 32px,(100vw - 32px)*16/9);aspect-ratio:9/16;background:#000;border-radius:14px}
-dialog button{position:fixed;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center;z-index:2}
+dialog video{--ar:.5625;display:block;height:min(100dvh - 32px,(100vw - 32px)/var(--ar));aspect-ratio:var(--ar);background:#000;border-radius:14px}
+dialog button{position:fixed;width:48px;height:48px;border:0;border-radius:50%;background:rgba(60,60,60,.78);color:#fff;cursor:pointer;display:grid;place-items:center;z-index:2}
 dialog button:hover{background:var(--gold);color:var(--k)}
 dialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #x{top:16px;right:16px}#p{left:16px;top:calc(50% - 24px)}#n{right:16px;top:calc(50% - 24px)}
@@ -109,10 +109,12 @@ dialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4
  .perm{font-size:15px;letter-spacing:.03em;margin-top:24px!important;padding:12px 18px;border-radius:22px}
  .vid i{width:32px;height:32px;right:6px;bottom:6px}
  .vid i::after{left:12px;top:9px;border-width:7px 0 7px 11px}
- dialog video{height:min(100dvh - 176px,(100vw - 32px)*16/9)}
+ dialog video{height:min(100dvh - 176px,(100vw - 32px)/var(--ar))}
  #p,#n{top:auto;bottom:20px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cover img,.vid video{transition:none}}
+[hidden]{display:none!important}
+.vids:empty{display:none}
 </style>
 </head>
 <body>
@@ -120,22 +122,18 @@ dialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4
 <section class="one"><div class="in">
  <header class="hero">
   <svg class="bg" viewBox="0 0 606 286" aria-hidden="true"><path fill="#0b0b0b" d="M27 70H372Q391 70 399 53L415 18Q423 0 443 0H579Q606 0 606 27V259Q606 286 579 286H27Q0 286 0 259V97Q0 70 27 70Z"/><g fill="#fff"><rect x="526" y="18" width="55" height="13" rx="6.5"/><rect x="494" y="37" width="87" height="13" rx="6.5"/><rect x="453" y="57" width="128" height="13" rx="6.5"/></g></svg>
-  <p class="name">Anh Duong Nguyen</p>
+  <p class="name" id="name">Anh Duong Nguyen</p>
   <h1 aria-label="Portfolio"><span>PORT</span><span>FOLIO</span></h1>
-  <p class="role">VIDEO EDITOR</p>
-  <img class="me" src="img/duong.jpg" width="508" height="480" alt="Portrait of Anh Duong Nguyen">
+  <p class="role" id="role">VIDEO EDITOR</p>
+  <img class="me" id="me" src="img/duong.jpg" width="508" height="480" alt="Portrait of Anh Duong Nguyen">
  </header>
  <div class="two">
-  <section class="card"><h2>SKILLS</h2><ul><li>Reels, Shorts &amp; TikTok</li><li>Talking-Head &amp; Podcast</li><li>Real Estate Videos</li><li>Captions &amp; Kinetic Text</li><li>Music, SFX &amp; B-roll</li><li>DaVinci Resolve Studio</li></ul></section>
-  <section class="card"><h2>ABOUT ME</h2><p>I’m a video editor based in Vietnam. I edit short-form videos with tight pacing, clean captions, music, SFX and motion graphics. Available <span style="white-space:nowrap">full-time</span> for remote work, 7 AM to midnight (GMT+7).</p></section>
+  <section class="card"><h2>SKILLS</h2><ul id="skills"></ul></section>
+  <section class="card"><h2>ABOUT ME</h2><p id="about"></p></section>
  </div>
  <h2 class="bar">MY WORK</h2>
- <nav class="covers" aria-label="Work categories">
-  <a class="cover" href="#short-form"><img src="img/cover-short-form.jpg" width="880" height="670" alt=""><b>SHORT-FORM</b><small>TikTok, Reels &amp; YouTube Shorts</small></a>
-  <a class="cover" href="#marketing"><img src="img/cover-marketing.jpg" width="880" height="688" alt=""><b>MARKETING / SALES</b><small>Basic short-form editing style</small></a>
-  <a class="cover" href="#real-estate"><img src="img/cover-real-estate.jpg" width="880" height="688" alt=""><b>REAL ESTATE</b><small>Videos with basic speed ramping</small></a>
- </nav>
- <address class="contact" style="font-style:normal"><a href="mailto:hanurot@gmail.com">hanurot@gmail.com</a><span>//</span><a href="https://wa.me/84359948610">WhatsApp +84 359 948 610</a><span>//</span><a href="https://youtube.com/@hanur-edit">youtube.com/@hanur-edit</a></address>
+ <nav class="covers" id="covers" aria-label="Work categories"></nav>
+ <address class="contact"></address>
 </div></section>
 
 <section class="work"><div class="in">
@@ -144,10 +142,10 @@ dialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4
 </div></section>
 
 <section class="work clients" id="clients"><div class="in">
- <h2 class="bar">CLIENT HISTORY</h2>
+ <h2 class="bar" id="ctitle">CLIENT HISTORY</h2>
  <div class="grid6" id="grid6"></div>
- <p class="bar perm">Added to this profile with each client’s prior permission</p>
- <address class="contact" style="font-style:normal"><a href="mailto:hanurot@gmail.com">hanurot@gmail.com</a><span>//</span><a href="https://wa.me/84359948610">WhatsApp +84 359 948 610</a><span>//</span><a href="https://youtube.com/@hanur-edit">youtube.com/@hanur-edit</a></address>
+ <p class="bar perm" id="cnote"></p>
+ <address class="contact"></address>
 </div></section>
 </main>
 
@@ -158,33 +156,8 @@ dialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4
  <button id="n" aria-label="Next video"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </dialog>
 
-<script>
-/* To add or reorder a video: put v/NAME.mp4, v/NAME-loop.mp4 and img/NAME.jpg in place, then edit this list. */
-const WORK=[
- ['short-form','SHORT-FORM',[['fitness-coach','Online fitness coach'],['agency-hiring','Agency hiring ad'],['storytelling','Talking-head story']]],
- ['marketing','MARKETING / SALES',[['fence-company','Fence company promo'],['personal-brand','Personal brand clip'],['book-promo','Book promo']]],
- ['real-estate','REAL ESTATE',[['property-tour','Property tour'],['realtor-tip','Real estate talking head'],['construction','Construction progress']]]
-];
-const CLIENTS=[['client-lyriq','LYRIQ, Regen on Demand'],['client-hrv','HR-V, Cargo Floor'],['client-lexus','Lexus, Door Handle'],['client-maintenance','Maintenance Required'],['client-escalade','Escalade, Navigation'],['client-christmas','Christmas Song Game']];
-const $=id=>document.getElementById(id),all=[...WORK.flatMap(c=>c[2]),...CLIENTS];
-const vid=([f,n])=>`<button class="vid" data-f="${f}" aria-label="Play video: ${n}"><img src="img/${f}.jpg" alt="" loading="lazy" width="540" height="960"><video muted loop playsinline preload="none" src="v/${f}-loop.mp4" tabindex="-1" aria-hidden="true"></video><i></i></button>`;
-$('cols').innerHTML=WORK.map(([id,t,v])=>`<section class="col" id="${id}"><h3>${t}</h3><div class="vids">${v.map(vid).join('')}</div></section>`).join('');
-$('grid6').innerHTML=CLIENTS.map(c=>`<figure>${vid(c)}<figcaption>${c[1]}</figcaption></figure>`).join('');
-
-const cards=[...document.querySelectorAll('.vid')],full=$('full'),dlg=$('dlg');
-const seen=new Set();
-const roll=c=>{const v=c.querySelector('video');v.muted=true;v.play().then(()=>c.classList.add('on')).catch(()=>{})};
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
- const io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting){seen.add(c);if(!dlg.open)roll(c)}else{seen.delete(c);c.querySelector('video').pause()}}),{threshold:.35});
- cards.forEach(c=>io.observe(c));
-}
-let i=0;
-const open=k=>{i=(k+all.length)%all.length;full.poster=`img/${all[i][0]}.jpg`;full.src=`v/${all[i][0]}.mp4`;dlg.setAttribute('aria-label',all[i][1]);if(!dlg.open)dlg.showModal();cards.forEach(c=>c.querySelector('video').pause());full.play().catch(()=>{})};
-cards.forEach((c,k)=>c.addEventListener('click',()=>open(k)));
-$('x').onclick=()=>dlg.close();$('p').onclick=()=>open(i-1);$('n').onclick=()=>open(i+1);
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();open(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();open(i-1)}});
-dlg.addEventListener('close',()=>{full.pause();full.removeAttribute('src');full.load();cards[i].focus({preventScroll:true});seen.forEach(roll)});
-</script>
+<!-- All text and the video list live in data.js. Edit them at /hanuredit-portfolio/edit/ -->
+<script>document.write('<script src="data.js?t='+Math.floor(Date.now()/30000)+'"><\/script>')</script>
+<script src="page.js"></script>
 </body>
 </html>

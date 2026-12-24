@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;media-src 'self' blob:;connect-src 'self' https://api.github.com blob: data:;worker-src 'self' blob:;frame-src 'self';form-action 'none'">
+<title>Sửa portfolio</title>
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--k:#0b0b0b;--paper:#ececec;--card:#fff;--line:#d9d9d9;--mute:#5d5d5d;--gold:#f4c93b;--red:#b3261e;--green:#1c6b3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--k);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,p,ol,ul{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.b{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--k);background:transparent;font-weight:600;white-space:nowrap}
+.b:hover{background:rgba(0,0,0,.06)}
+.b.go{background:var(--gold);border-color:var(--gold);color:var(--k)}
+.b.go:hover{background:#ffd957}
+.b.dark{background:var(--k);color:#fff}
+.b:disabled{opacity:.45;cursor:default}
+.b.s{min-height:38px;padding:0 13px;font-size:14px;border-color:var(--line)}
+.b.sq{width:38px;padding:0}
+.b.del{color:var(--red)}
+label.f{display:block;font-weight:600;font-size:14px}
+label.f input,label.f textarea,label.f select,.row input,.row select{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-weight:400;font-size:16px}
+textarea{resize:vertical;line-height:1.5}
+small,.hint{font-size:14px;color:var(--mute);font-weight:400}
+
+/* đăng nhập */
+#login{max-width:640px;margin:0 auto;padding:clamp(24px,6vw,64px) 18px}
+#login h1{font-size:clamp(28px,6vw,38px);line-height:1.15;margin-bottom:10px}
+#login .box{background:var(--card);border-radius:22px;padding:22px;margin-top:22px}
+#login ol{padding-left:1.3em;display:grid;gap:12px}
+#login .box form{display:grid;gap:14px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.err{background:#fbe9e7;color:var(--red);border-radius:12px;padding:12px 14px;font-weight:500}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+
+/* thanh trên */
+header{position:sticky;top:0;z-index:5;background:var(--k);color:#fff}
+header>div{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin-right:auto;white-space:nowrap}
+header .b{border-color:rgba(255,255,255,.4)}header .b:hover{background:rgba(255,255,255,.14)}
+header .b.go{border-color:var(--gold)}header .b.go:hover{background:#ffd957}
+#state{padding:9px 18px;text-align:center;font-weight:500;background:#fff3c4}
+#state.ok{background:#d8efdf;color:var(--green)}#state.bad{background:#fbe0dd;color:var(--red)}
+#state progress{vertical-align:middle;width:min(260px,40vw);margin-left:10px;accent-color:var(--k)}
+
+#app main{max-width:1280px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.panels{display:grid;gap:14px}
+.p{background:var(--card);border-radius:20px}
+.p>summary{list-style:none;cursor:pointer;padding:16px 20px;font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px}
+.p>summary::-webkit-details-marker{display:none}
+.p>summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--k);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.p[open]>summary::after{transform:rotate(225deg)}
+.p>summary small{font-size:14px}
+.in{padding:2px 20px 20px;display:grid;gap:15px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pic{display:flex;gap:16px;align-items:center}
+.pic img{width:120px;border-radius:12px;display:block;background:#ddd}
+.vlist{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:58px 1fr;gap:13px;border:1.5px solid var(--line);border-radius:15px;padding:10px}
+.row .th{width:58px;height:103px;border-radius:8px;object-fit:cover;background:#222;display:block}
+.row input{margin:0}
+.row .act{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.row .act select{width:auto;max-width:190px;margin:0;padding:0 10px;min-height:38px;font-size:14px;border-radius:99px}
+.row.new{border-color:var(--gold);background:#fffbea}
+.job{border:1.5px dashed var(--k);border-radius:15px;padding:13px 15px}
+.job progress{display:block;width:100%;margin-top:7px;accent-color:var(--k)}
+.hist{display:grid;gap:8px}
+.hist div{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px}
+
+.pv{position:sticky;top:78px}
+.pv h2{font-size:15px;margin-bottom:9px}
+.pv .scr{width:332px;height:min(690px,100vh - 150px);border-radius:26px;overflow:hidden;border:5px solid var(--k);background:#fff}
+.pv iframe{width:390px;height:calc(min(690px,100vh - 150px)/.826);border:0;transform:scale(.826);transform-origin:0 0;display:block}
+#tabs{display:none}
+
+dialog{border:0;border-radius:22px;padding:20px;width:min(460px,100vw - 24px);color:var(--k)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:20px;margin-bottom:10px}
+#cv{display:block;width:100%;border-radius:12px;touch-action:none;cursor:grab;background:#ddd}
+.end{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+@media(max-width:900px){
+ #app main{grid-template-columns:minmax(0,1fr);padding:12px}
+ #tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:12px 12px 0}
+ #tabs button{min-height:44px;border:1.5px solid var(--k);background:#fff;font-weight:600}
+ #tabs button:first-child{border-radius:99px 0 0 99px;border-right:0}#tabs button:last-child{border-radius:0 99px 99px 0}
+ #tabs [aria-pressed=true]{background:var(--k);color:#fff}
+ #app:not(.view) .pv,#app.view .panels{display:none}
+ .pv{position:static}.pv h2{display:none}
+ .pv .scr{width:100%;height:calc(100dvh - 160px);border-radius:16px;border-width:3px}
+ .pv iframe{width:100%;height:100%;transform:none}
+ header>div{padding:9px 12px;gap:7px}header h1{font-size:16px}header .b{padding:0 13px;font-size:15px}
+}
+@media(max-width:560px){.g2{grid-template-columns:1fr}.in{padding:2px 14px 16px}.p>summary{padding:15px 14px}header h1{font-size:0;width:0}}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+ <h1>Sửa portfolio</h1>
+ <p>Trang này sửa thẳng nội dung ở <a href="../">leverup.site/hanuredit-portfolio</a>. Lần đầu bạn cần một mã truy cập từ GitHub, tạo khoảng 2 phút, sau đó khỏi làm lại.</p>
+ <div class="box">
+  <ol>
+   <li>Đăng nhập GitHub bằng tài khoản <b>hanurot</b>, rồi <a id="mk" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Sua%20portfolio&description=Dung%20cho%20trang%20sua%20leverup.site%2Fhanuredit-portfolio&target_name=hanurot&expires_in=none&contents=write"><b>mở trang tạo mã</b></a>. Tên, thời hạn và quyền đã điền sẵn.</li>
+   <li>Ở mục <b>Repository access</b>, chọn <b>Only select repositories</b>, rồi chọn <b>leverup-site</b>.</li>
+   <li>Kéo xuống <b>Permissions</b>, kiểm tra có dòng <b>Contents: Read and write</b>.</li>
+   <li>Bấm <b>Generate token</b>, chép đoạn mã bắt đầu bằng <b>github_pat_</b> rồi dán vào ô dưới.</li>
+  </ol>
+  <form id="lf">
+   <label class="f">Mã truy cập<input id="tk" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required></label>
+   <label class="chk"><input id="keep" type="checkbox" checked><span>Nhớ trên máy này. Bỏ chọn nếu đây là máy của người khác.</span></label>
+   <p class="err" id="lerr" role="alert" hidden></p>
+   <button class="b go" id="lgo">Vào sửa</button>
+  </form>
+ </div>
+ <p class="hint" style="margin-top:16px">Mã này giống như mật khẩu của trang web: đừng gửi cho ai, kể cả trong khung chat. Lỡ lộ thì vào GitHub, mục Personal access tokens, xóa mã đó và tạo mã khác.</p>
+</section>
+
+<div id="app" hidden>
+ <header><div>
+  <h1>Sửa portfolio</h1>
+  <button class="b s" id="undo" disabled>Hoàn tác</button>
+  <a class="b s" href="../" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none;color:inherit">Xem web</a>
+  <button class="b go s" id="save" disabled>Lưu lên web</button>
+ </div><div id="state" role="status" style="max-width:none" hidden></div></header>
+ <div id="tabs"><button aria-pressed="true" id="t1">Sửa</button><button aria-pressed="false" id="t2">Xem trước</button></div>
+ <main>
+  <div class="panels" id="panels"></div>
+  <aside class="pv"><h2>Xem trước <small>(chưa lên web)</small></h2><div class="scr"><iframe id="pv" title="Xem trước trang portfolio"></iframe></div></aside>
+ </main>
+</div>
+
+<dialog id="crop"><h2>Căn ảnh</h2><canvas id="cv"></canvas>
+ <label class="f" style="margin-top:14px">Phóng to<input id="zoom" type="range" min="1" max="3" step="0.01" value="1" style="padding:0;border:0"></label>
+ <p class="hint">Kéo ảnh để chọn phần muốn hiện.</p>
+ <div class="end"><button class="b s" id="cno">Bỏ</button><button class="b dark s" id="cok">Dùng ảnh này</button></div></dialog>
+
+<dialog id="ask"><h2 id="aq"></h2><p id="at"></p><div class="end"><button class="b s" id="ano">Thôi</button><button class="b dark s" id="ayes"></button></div></dialog>
+
+<input type="file" id="fv" accept="video/*" hidden>
+<input type="file" id="fi" accept="image/*" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
