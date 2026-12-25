@@ -13,9 +13,9 @@ window.DATA = {
  ],
  "about": "I’m a video editor based in Vietnam. I edit short-form videos with tight pacing, clean captions, music, SFX and motion graphics. Available full-time for remote work, 7 AM to midnight (GMT+7).",
  "contact": {
-  "email": "hanurot@gmail.com",
-  "whatsapp": "+84 359 948 610",
-  "youtube": "youtube.com/@hanur-edit"
+  "email": "",
+  "whatsapp": "",
+  "youtube": ""
  },
  "work": [
   {
