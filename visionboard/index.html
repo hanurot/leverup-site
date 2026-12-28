@@ -106,6 +106,7 @@ textarea{min-height:84px;resize:vertical}
 .mani .btn{background:var(--sun2);color:#2a0f08;margin:-4px 0}
 .mani :focus-visible:not(textarea){outline-color:var(--sun2)}
 .lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:13px}
+@media(max-width:1024px){.ml.new textarea{min-height:2.8em}}
 @media(max-width:860px){.mani .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.ml.new{grid-template-columns:auto minmax(0,1fr);row-gap:14px;border-bottom:0;box-shadow:none;padding-bottom:0}.ml.new textarea{min-height:2.8em}.ml.new .btn{grid-column:1/-1;margin:0}}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 3.5em}.row .track{grid-column:1/-1;grid-row:2}.two{grid-template-columns:minmax(0,1fr)}}
@@ -138,7 +139,7 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <div>
 <ul id="mList"></ul>
-<div class="ml new"><span aria-hidden="true">Tôi là</span><textarea id="mNew" rows="1" maxlength="2000" enterkeyhint="done" placeholder="editor có thu nhập 2.000$ mỗi tháng" aria-label="Viết tiếp câu: Tôi là"></textarea><button class="btn" id="mAdd" type="button">Thêm</button></div>
+<div class="ml new"><span aria-hidden="true">Tôi là</span><textarea id="mNew" rows="1" maxlength="2000" enterkeyhint="done" placeholder="editor có thu nhập 2.000$/tháng" aria-label="Viết tiếp câu: Tôi là"></textarea><button class="btn" id="mAdd" type="button">Thêm</button></div>
 </div>
 </div>
 </section>
@@ -303,6 +304,7 @@ async function addMani(){if(mode==="loading")return;const t=$("mNew"),ls=t.value
  mani=[...mani,...ls.map((text,i)=>({id:"m"+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),text}))];t.value="";grow(t);renderMani();await persistMani()}
 $("mAdd").onclick=addMani;
 $("mNew").addEventListener("input",e=>grow(e.target));
+const fit=()=>grow($("mNew"));fit();addEventListener("resize",fit);document.fonts?.ready.then(fit);
 $("mNew").addEventListener("keydown",e=>{if(isEnter(e)){e.preventDefault();addMani()}});
 
 /* ---------- form ---------- */
