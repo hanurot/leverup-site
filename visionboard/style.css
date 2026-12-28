@@ -58,7 +58,7 @@ h1,h2,h3,p,ul,ol{margin:0;padding:0}ul{list-style:none}
 #ten h1{font:300 clamp(104px,30vw,210px)/.8 var(--chan);letter-spacing:-.045em;color:#e6f3df;margin:0 0 .09em}
 #word{width:min(92%,560px);background:none;border:0;text-align:center;font:400 clamp(30px,3vw,42px)/1.1 var(--tay);color:#e6f3df;padding:6px}
 #word::placeholder{color:#e6f3df;opacity:.8}
-#ten p{font-size:15px;color:#e6f3df;max-width:30em;padding:0 16px}
+#ten p{text-wrap:balance;font-size:15px;color:#e6f3df;max-width:30em;padding:0 16px}
 
 /* ---------- manifest ---------- */
 #mani{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
