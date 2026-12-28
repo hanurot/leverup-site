@@ -1,5 +1,5 @@
-const C='vb-v7',ANH='vb-anh';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.json','./icon-192.png','./apple-touch-icon.png','./style.css?v=7','./app.js?v=7','./store.js?v=7','./cloud.js?v=7','./photos.js?v=7'])));self.skipWaiting()});
+const C='vb-v8',ANH='vb-anh';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.json','./icon-192.png','./apple-touch-icon.png','./style.css?v=8','./app.js?v=8','./store.js?v=8','./cloud.js?v=8','./photos.js?v=8'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('vb-')&&k!==C&&k!==ANH).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);
  /* ảnh Unsplash không đổi nên lấy bản đã lưu trước; dữ liệu GitHub thì không bao giờ lưu vào đây */

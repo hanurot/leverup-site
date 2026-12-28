@@ -21,11 +21,13 @@ export const empty=()=>({v:2,goals:{},mani:{},diary:{},photos:{},word:{t:'',u:0}
 export function clean(s){s=obj(s);const o=empty();
  for(const[k,g]of Object.entries(obj(s.goals))){if(!okId(k)||!g||!str(g.title,120).trim())continue;
   o.goals[k]={title:str(g.title,120),note:str(g.note,600),area:AREAS.some(a=>a.id===g.area)?g.area:'self',month:Math.min(12,Math.max(0,Math.round(num(g.month)))),status:['todo','doing','done'].includes(g.status)?g.status:'todo',pic:pic(g.pic),c:num(g.c),u:num(g.u)}}
- for(const[k,m]of Object.entries(obj(s.mani)))if(okId(k)&&m&&str(m.text,2000).trim())o.mani[k]={text:str(m.text,2000),open:OPENS.includes(m.open)?m.open:OPENS[0],more:str(m.more,20000),pic:pic(m.pic),u:num(m.u)};
- for(const[k,f]of Object.entries(obj(s.photos)))if(okId(k)&&f&&pic(f.pic))o.photos[k]={pic:pic(f.pic),c:num(f.c),u:num(f.u)};
+ /* một tấm manifest là một tấm ảnh: text viết trên ảnh, more viết dưới ảnh; tấm chỉ có ảnh, chưa có chữ, vẫn được giữ */
+ for(const[k,m]of Object.entries(obj(s.mani)))if(okId(k)&&m&&(str(m.text,2000).trim()||str(m.more,20000).trim()||pic(m.pic)))o.mani[k]={text:str(m.text,2000),open:m.open===''?'':OPENS.includes(m.open)?m.open:OPENS[0],more:str(m.more,20000),pic:pic(m.pic),u:num(m.u)};
  for(const[k,d]of Object.entries(obj(s.diary))){if(!isDay(k)||!d)continue;const e={t:str(d.t,20000),m:[0,1,2,3].includes(d.m)?d.m:null,pic:pic(d.pic),u:num(d.u)};if(e.t.trim()||e.m!==null||e.pic)o.diary[k]=e}
  const w=obj(s.word),b=obj(s.hero);o.word={t:str(w.t,80),u:num(w.u)};o.hero={pic:pic(b.pic),u:num(b.u)};
  for(const[k,t]of Object.entries(obj(s.del)))if(/^[gmdp]:[\w-]{1,60}$/.test(k)&&num(t)>0)o.del[k]=num(t);
+ /* ảnh trên bảng của bản trước thành tấm manifest chờ viết; mã cố định nên máy nào chuyển cũng ra cùng một tấm */
+ for(const[k,f]of Object.entries(obj(s.photos))){const id='m'+k,u=num(f?.u)||1;if(!okId(id)||!pic(f?.pic))continue;if(!o.mani[id]&&(o.del['m:'+id]||0)<u&&(o.del['p:'+k]||0)<u)o.mani[id]={text:'',open:'',more:'',pic:pic(f.pic),u};o.del['p:'+k]=Math.max(o.del['p:'+k]||0,u)}
  return o}
 /* cùng mốc giờ mà khác nội dung thì giữ bản đầy đủ hơn */
 const newer=(x,y)=>{if(!x||!y)return x||y;if(x.u!==y.u)return x.u>y.u?x:y;const a=JSON.stringify(x),b=JSON.stringify(y);return a.length!==b.length?(a.length>b.length?x:y):a>=b?x:y};
