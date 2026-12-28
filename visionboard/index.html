@@ -90,7 +90,24 @@ textarea{min-height:84px;resize:vertical}
 #toast.on{display:flex}
 #toast button{background:transparent;border:2px solid currentColor;color:inherit;border-radius:10px;padding:6px 12px;min-height:40px;font-weight:700;cursor:pointer}
 #mode{margin:0 0 14px}
+.mani{background:var(--deep);color:#fff}
+.mani .wrap{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:14px clamp(28px,5vw,72px)}
+.mani h2{margin:0 0 8px;font-size:clamp(26px,3vw,34px);line-height:1.15;font-weight:800}
+.mani p{margin:0;color:#cdbfe2;font-size:15px}
+.mani ul{list-style:none;margin:0;padding:0}
+.ml{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:.4em;align-items:start;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:clamp(20px,2.3vw,27px);line-height:1.4;font-weight:600}
+.ml:focus-within{border-bottom-color:var(--sun2);box-shadow:0 1px 0 var(--sun2)}
+.ml>span{color:var(--sun2);font-weight:800;white-space:nowrap}
+.ml .tx{background:none;border:0;padding:0;text-align:left;cursor:text;overflow-wrap:anywhere}
+.ml textarea{display:block;width:100%;min-height:1.4em;padding:0;border:0;outline:0;background:none;resize:none;overflow:hidden;caret-color:var(--sun2)}
+.ml textarea::placeholder{color:#b3a6c9;opacity:1;font-weight:500}
+.ml .ic{width:44px;height:44px;margin:-4px -8px -4px 0;border:0;border-radius:12px;background:none;color:#cdbfe2;font-size:18px;line-height:1;cursor:pointer}
+.ml .ic:hover{background:rgba(255,255,255,.12);color:#fff}
+.mani .btn{background:var(--sun2);color:#2a0f08;margin:-4px 0}
+.mani :focus-visible:not(textarea){outline-color:var(--sun2)}
 .lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:13px}
+@media(max-width:860px){.mani .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ml.new{grid-template-columns:auto minmax(0,1fr);row-gap:14px;border-bottom:0;box-shadow:none;padding-bottom:0}.ml.new textarea{min-height:2.8em}.ml.new .btn{grid-column:1/-1;margin:0}}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 3.5em}.row .track{grid-column:1/-1;grid-row:2}.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -112,6 +129,19 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <div class="wrap"><div class="bar" aria-hidden="true"><i id="pBar"></i></div></div>
 </header>
+
+<section class="band mani" aria-labelledby="mTitle">
+<div class="wrap">
+<div>
+<h2 id="mTitle">Manifest thực tại</h2>
+<p>Viết như thể điều đó đã là thật, ngay lúc này.<span id="mHint" hidden> Bấm vào một câu để sửa.</span></p>
+</div>
+<div>
+<ul id="mList"></ul>
+<div class="ml new"><span aria-hidden="true">Tôi là</span><textarea id="mNew" rows="1" maxlength="2000" enterkeyhint="done" placeholder="editor có thu nhập 2.000$ mỗi tháng" aria-label="Viết tiếp câu: Tôi là"></textarea><button class="btn" id="mAdd" type="button">Thêm</button></div>
+</div>
+</div>
+</section>
 
 <main class="band">
 <div class="wrap">
@@ -191,7 +221,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const area=id=>AREAS.find(a=>a.id===id)||AREAS[5];
 const LS="vb2027";
 let items=[],word="",filter="all",editing=null,pendingImg=undefined,undo=null;
-let mode="loading";
+let mode="loading",mani=[];
 
 function imgSrc(it){if(it.img)return "/_blob/"+encodeURIComponent(it.img);if(it.imgData&&/^data:image\//.test(it.imgData))return it.imgData;return ""}
 
@@ -220,9 +250,15 @@ function render(){
 /* ---------- storage ---------- */
 const IDB=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("leverup-vb2027",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 let idb=null;
-async function persist(){const data={items,word};
- try{if(!idb)idb=await IDB();await new Promise((res,rej)=>{const t=idb.transaction("kv","readwrite");t.objectStore("kv").put(data,"board");t.oncomplete=res;t.onerror=()=>rej(t.error)})}
- catch(e){try{localStorage.setItem(LS,JSON.stringify(data))}catch(e2){toast("Máy đã hết chỗ lưu. Thử bỏ bớt ảnh nhé.")}}}
+async function kvPut(key,ls,data){
+ try{if(!idb)idb=await IDB();await new Promise((res,rej)=>{const t=idb.transaction("kv","readwrite");t.objectStore("kv").put(data,key);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+ catch(e){try{localStorage.setItem(ls,JSON.stringify(data))}catch(e2){toast("Máy đã hết chỗ lưu. Thử bỏ bớt ảnh nhé.")}}}
+const persist=()=>kvPut("board",LS,{items,word});
+/* manifest nằm ở ô nhớ riêng, không đụng tới dữ liệu mục tiêu */
+const persistMani=()=>kvPut("manifest",LS+"-manifest",mani);
+async function restoreMani(){
+ try{if(!idb)idb=await IDB();const d=await new Promise((res,rej)=>{const r=idb.transaction("kv").objectStore("kv").get("manifest");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(Array.isArray(d)){mani=d;return}}catch(e){}
+ try{const d=JSON.parse(localStorage.getItem(LS+"-manifest")||"[]");mani=Array.isArray(d)?d:[]}catch(e){mani=[]}}
 async function restore(){
  try{idb=await IDB();const d=await new Promise((res,rej)=>{const r=idb.transaction("kv").objectStore("kv").get("board");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(d){items=d.items||[];word=d.word||"";return}}catch(e){}
  try{const d=JSON.parse(localStorage.getItem(LS)||"{}");items=Array.isArray(d.items)?d.items:[];word=d.word||""}catch(e){items=[]}}
@@ -230,16 +266,44 @@ async function saveItem(it){const i=items.findIndex(x=>x.id===it.id);if(i<0)item
 async function removeItem(id){items=items.filter(x=>x.id!==id);render();await persist()}
 let wordT;
 function saveWord(){clearTimeout(wordT);wordT=setTimeout(()=>{const v=$("word").value.trim();if(v===word)return;word=v;persist()},700)}
-async function boot(){await restore();mode="local";
+async function boot(){await restore();await restoreMani();mode="local";renderMani();
  $("mode").textContent="Bảng lưu ngay trên trình duyệt của máy này. Máy khác sẽ không thấy, nên thỉnh thoảng bấm Sao lưu để giữ một bản.";render();
  try{navigator.storage?.persist?.()}catch(e){}}
-$("bk").onclick=()=>{const b=new Blob([JSON.stringify({app:"vision2027",items,word})],{type:"application/json"});const a=document.createElement("a");
+$("bk").onclick=()=>{const b=new Blob([JSON.stringify({app:"vision2027",items,word,manifest:mani})],{type:"application/json"});const a=document.createElement("a");
  const d=new Date();a.href=URL.createObjectURL(b);a.download="vision-board-2027-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("rs").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;
  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;
-  const prev={items,word};items=d.items.filter(x=>x&&x.id&&x.title).map(x=>({...x,img:undefined}));word=String(d.word||"");render();await persist();
-  toast("Đã khôi phục "+items.length+" mục tiêu.",async()=>{items=prev.items;word=prev.word;render();await persist()})}
+  const prev={items,word,mani};items=d.items.filter(x=>x&&x.id&&x.title).map(x=>({...x,img:undefined}));word=String(d.word||"");
+  const hasM=Array.isArray(d.manifest);if(hasM)mani=d.manifest.filter(x=>x&&x.id&&x.text).map(x=>({id:String(x.id),text:String(x.text)}));
+  render();renderMani();await persist();if(hasM)await persistMani();
+  toast("Đã khôi phục "+items.length+" mục tiêu"+(hasM?" và "+mani.length+" câu manifest.":"."),async()=>{items=prev.items;word=prev.word;mani=prev.mani;render();renderMani();await persist();await persistMani()})}
  catch(err){toast("File này không phải bản sao lưu của bảng.")}e.target.value=""});
+
+/* ---------- manifest ---------- */
+const cleanM=s=>s.normalize("NFC").replace(/\s+/g," ").trim().replace(/^[-–•*]+\s*/,"").replace(/^t[ôo]i\s+l[àa](?=[\s:.…]|$)[\s:.…]*/iu,"");
+const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
+const isEnter=e=>e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229;
+function maniRow(m){const li=document.createElement("li");li.className="ml";li.dataset.id=m.id;
+ li.innerHTML=`<span aria-hidden="true">Tôi là</span><button type="button" class="tx" aria-label="Sửa câu: Tôi là ${esc(m.text)}">${esc(m.text)}</button><button type="button" class="ic" aria-label="Xoá câu: Tôi là ${esc(m.text)}">✕</button>`;
+ li.querySelector(".tx").onclick=()=>editMani(li,m);
+ li.querySelector(".ic").onclick=()=>delMani(m);
+ return li}
+function renderMani(){$("mList").replaceChildren(...mani.map(maniRow));$("mHint").hidden=!mani.length}
+function editMani(li,m){const t=document.createElement("textarea");t.rows=1;t.maxLength=2000;t.enterKeyHint="done";t.value=m.text;t.setAttribute("aria-label","Sửa câu: Tôi là");
+ const ok=document.createElement("button");ok.type="button";ok.className="ic";ok.textContent="✓";ok.setAttribute("aria-label","Lưu câu này");
+ let over=false;
+ const end=async save=>{if(over)return;over=true;const v=cleanM(t.value),chg=save&&v&&v!==m.text;if(chg)m.text=v;li.replaceWith(maniRow(m));if(chg)await persistMani()};
+ ok.onpointerdown=e=>e.preventDefault();ok.onclick=()=>end(true);
+ t.oninput=()=>grow(t);t.onblur=()=>end(true);
+ t.onkeydown=e=>{if(isEnter(e)){e.preventDefault();end(true)}else if(e.key==="Escape")end(false)};
+ li.children[1].replaceWith(t);li.children[2].replaceWith(ok);grow(t);t.focus();t.setSelectionRange(t.value.length,t.value.length)}
+async function delMani(m){const i=mani.indexOf(m);if(i<0)return;mani=mani.filter(x=>x!==m);renderMani();
+ toast("Đã xoá một câu manifest.",async()=>{mani=[...mani.slice(0,i),m,...mani.slice(i)];renderMani();await persistMani()});await persistMani()}
+async function addMani(){if(mode==="loading")return;const t=$("mNew"),ls=t.value.split(/\n+/).map(cleanM).filter(Boolean);t.focus();if(!ls.length)return;
+ mani=[...mani,...ls.map((text,i)=>({id:"m"+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),text}))];t.value="";grow(t);renderMani();await persistMani()}
+$("mAdd").onclick=addMani;
+$("mNew").addEventListener("input",e=>grow(e.target));
+$("mNew").addEventListener("keydown",e=>{if(isEnter(e)){e.preventDefault();addMani()}});
 
 /* ---------- form ---------- */
 $("fArea").innerHTML=AREAS.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
