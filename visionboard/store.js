@@ -5,7 +5,8 @@ const DB='leverup-vb2027',KV='kv',STATE='v2:state',MIRROR='vb2027-v2',OLD='vb202
 export const AREAS=[
  {id:'career',name:'Sự nghiệp'},{id:'money',name:'Tài chính'},{id:'health',name:'Sức khoẻ'},{id:'learn',name:'Học tập'},
  {id:'people',name:'Gia đình và bạn bè'},{id:'self',name:'Bản thân'},{id:'travel',name:'Trải nghiệm'}];
-const KINDS=[['goals','g:'],['mani','m:'],['diary','d:']];
+const KINDS=[['goals','g:'],['mani','m:'],['diary','d:'],['photos','p:']];
+export const OPENS=['Tôi là','Tôi có','Tôi đang','Tôi sống','Tôi đã','Tôi được'];
 const pad=n=>String(n).padStart(2,'0');
 export const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 export const toDate=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
@@ -16,36 +17,38 @@ const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(+v)?
 const pic=v=>typeof v==='string'&&/^(u:[\w-]{5,60}|h:[0-9a-f]{24})$/.test(v)?v:'';
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const okId=k=>/^[\w-]{1,60}$/.test(k)&&k!=='__proto__';
-export const empty=()=>({v:2,goals:{},mani:{},diary:{},word:{t:'',u:0},del:{}});
+export const empty=()=>({v:2,goals:{},mani:{},diary:{},photos:{},word:{t:'',u:0},hero:{pic:'',u:0},del:{}});
 export function clean(s){s=obj(s);const o=empty();
  for(const[k,g]of Object.entries(obj(s.goals))){if(!okId(k)||!g||!str(g.title,120).trim())continue;
   o.goals[k]={title:str(g.title,120),note:str(g.note,600),area:AREAS.some(a=>a.id===g.area)?g.area:'self',month:Math.min(12,Math.max(0,Math.round(num(g.month)))),status:['todo','doing','done'].includes(g.status)?g.status:'todo',pic:pic(g.pic),c:num(g.c),u:num(g.u)}}
- for(const[k,m]of Object.entries(obj(s.mani)))if(okId(k)&&m&&str(m.text,2000).trim())o.mani[k]={text:str(m.text,2000),u:num(m.u)};
+ for(const[k,m]of Object.entries(obj(s.mani)))if(okId(k)&&m&&str(m.text,2000).trim())o.mani[k]={text:str(m.text,2000),open:OPENS.includes(m.open)?m.open:OPENS[0],more:str(m.more,20000),pic:pic(m.pic),u:num(m.u)};
+ for(const[k,f]of Object.entries(obj(s.photos)))if(okId(k)&&f&&pic(f.pic))o.photos[k]={pic:pic(f.pic),c:num(f.c),u:num(f.u)};
  for(const[k,d]of Object.entries(obj(s.diary))){if(!isDay(k)||!d)continue;const e={t:str(d.t,20000),m:[0,1,2,3].includes(d.m)?d.m:null,pic:pic(d.pic),u:num(d.u)};if(e.t.trim()||e.m!==null||e.pic)o.diary[k]=e}
- const w=obj(s.word);o.word={t:str(w.t,80),u:num(w.u)};
- for(const[k,t]of Object.entries(obj(s.del)))if(/^[gmd]:[\w-]{1,60}$/.test(k)&&num(t)>0)o.del[k]=num(t);
+ const w=obj(s.word),b=obj(s.hero);o.word={t:str(w.t,80),u:num(w.u)};o.hero={pic:pic(b.pic),u:num(b.u)};
+ for(const[k,t]of Object.entries(obj(s.del)))if(/^[gmdp]:[\w-]{1,60}$/.test(k)&&num(t)>0)o.del[k]=num(t);
  return o}
-const newer=(x,y)=>!x?y:!y?x:x.u!==y.u?(x.u>y.u?x:y):JSON.stringify(x)>=JSON.stringify(y)?x:y;
+/* cùng mốc giờ mà khác nội dung thì giữ bản đầy đủ hơn */
+const newer=(x,y)=>{if(!x||!y)return x||y;if(x.u!==y.u)return x.u>y.u?x:y;const a=JSON.stringify(x),b=JSON.stringify(y);return a.length!==b.length?(a.length>b.length?x:y):a>=b?x:y};
 export function merge(a,b){const o=empty();
  for(const s of[a,b])for(const k in s.del)o.del[k]=Math.max(o.del[k]||0,s.del[k]);
  for(const[K,p]of KINDS)for(const id of new Set([...Object.keys(a[K]),...Object.keys(b[K])])){
   const r=newer(a[K][id],b[K][id]);if((o.del[p+id]||0)>=r.u)continue;o[K][id]=r;delete o.del[p+id]}
- o.word=newer(a.word,b.word);return o}
+ o.word=newer(a.word,b.word);o.hero=newer(a.hero,b.hero);return o}
 /* chuỗi JSON có thứ tự cố định, để so sánh và để đọc được bằng mắt trên GitHub */
 export const text=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(i=>[i,x[i]])):x,1);
 export const same=(a,b)=>text(a)===text(b);
 const body=r=>{const{u,...x}=r;return text(x)};
-export const count=s=>({goals:Object.keys(s.goals).length,mani:Object.keys(s.mani).length,diary:Object.keys(s.diary).length});
+export const count=s=>({goals:Object.keys(s.goals).length,mani:Object.keys(s.mani).length,diary:Object.keys(s.diary).length,photos:Object.keys(s.photos).length});
 
 /* Lấy lại từ một bản cũ: thứ có trong bản đó được đưa về, thứ thêm sau bản đó vẫn giữ. */
 export function bringBack(cur,ver,now=Date.now()){const o=structuredClone(cur);
  for(const[K,p]of KINDS)for(const id in ver[K]){if(o[K][id]&&body(o[K][id])===body(ver[K][id]))continue;o[K][id]={...ver[K][id],u:now};delete o.del[p+id]}
- if(ver.word.t&&ver.word.t!==o.word.t)o.word={t:ver.word.t,u:now};return o}
+ if(ver.word.t&&ver.word.t!==o.word.t)o.word={t:ver.word.t,u:now};if(ver.hero.pic&&ver.hero.pic!==o.hero.pic)o.hero={pic:ver.hero.pic,u:now};return o}
 /* Hoàn tác: đưa về đúng y bản trước, kể cả bỏ những thứ vừa được thêm vào. */
 export function revert(cur,before,now=Date.now()){const o=structuredClone(cur);
  for(const[K,p]of KINDS){for(const id in o[K])if(!before[K][id]){delete o[K][id];o.del[p+id]=now}
   for(const id in before[K])if(!o[K][id]||body(o[K][id])!==body(before[K][id])){o[K][id]={...before[K][id],u:now};delete o.del[p+id]}}
- if(before.word.t!==o.word.t)o.word={t:before.word.t,u:now};return o}
+ if(before.word.t!==o.word.t)o.word={t:before.word.t,u:now};if(before.hero.pic!==o.hero.pic)o.hero={pic:before.hero.pic,u:now};return o}
 
 /* ---------- IndexedDB ---------- */
 let idb=null;
@@ -61,7 +64,7 @@ const mem=new Map();
 export async function putImg(data){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data)))].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('');
  mem.set(h,data);await put('img:'+h,data);return'h:'+h}
 export async function getImg(h){if(mem.has(h))return mem.get(h);let d='';try{d=await get('img:'+h)||''}catch(e){}if(d)mem.set(h,d);return d}
-export const imgRefs=s=>new Set([...Object.values(s.goals),...Object.values(s.diary)].map(x=>x.pic).filter(p=>p.startsWith('h:')).map(p=>p.slice(2)));
+export const imgRefs=s=>new Set([...Object.values(s.goals),...Object.values(s.diary),...Object.values(s.mani),...Object.values(s.photos),s.hero].map(x=>x.pic).filter(p=>p.startsWith('h:')).map(p=>p.slice(2)));
 const isImg=d=>typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(d);
 
 /* ---------- dữ liệu của phiên bản trước ---------- */
@@ -97,7 +100,7 @@ export async function commit(s){let out=s,ok=false,before=null;
 let lastSnap=Date.now();
 export async function snapshots(){try{return(await range('snap:')).map(([k,v])=>({key:k,at:v.at,why:v.why,state:clean(v.state)})).sort((a,b)=>b.at-a.at)}catch(e){return[]}}
 export async function snapshot(why,state){lastSnap=Date.now();
- try{state=state||clean(await get(STATE));const n=count(state);if(!n.goals&&!n.mani&&!n.diary&&!state.word.t)return;
+ try{state=state||clean(await get(STATE));const n=count(state);if(!n.goals&&!n.mani&&!n.diary&&!n.photos&&!state.word.t)return;
   const L=await snapshots();if(L[0]&&same(L[0].state,state))return;
   const at=Math.max(Date.now(),(L[0]?.at||0)+1);await put('snap:'+at,{at,why,state});
   const days=new Set(),drop=[];L.forEach((s,i)=>{const d=ymd(new Date(s.at));if(i<40||(!days.has(d)&&days.size<90)){days.add(d);return}drop.push(s.key)});

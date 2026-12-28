@@ -1,6 +1,6 @@
-import * as St from './store.js?v=4';
-import * as Cloud from './cloud.js?v=4';
-import {PHOTOS,HERO,src} from './photos.js?v=4';
+import * as St from './store.js?v=5';
+import * as Cloud from './cloud.js?v=5';
+import {PHOTOS,HERO,src} from './photos.js?v=5';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DOW=['chủ nhật','thứ Hai','thứ Ba','thứ Tư','thứ Năm','thứ Sáu','thứ Bảy'],MOODS=['Mệt','Bình thường','Ổn','Rất tốt'],STT={todo:'Chưa bắt đầu',doing:'Đang làm',done:'Đã đạt'};
 const pad=n=>String(n).padStart(2,'0'),today=()=>St.ymd(new Date()),addDay=(k,n)=>{const d=St.toDate(k);d.setDate(d.getDate()+n);return St.ymd(d)};
@@ -25,6 +25,12 @@ function img(p,w){if(p?.startsWith('u:'))return`<img src="${src(p.slice(2),w)}" 
 async function fillImgs(root=document){for(const i of root.querySelectorAll('img[data-h]')){const h=i.dataset.h;i.removeAttribute('data-h');const d=await St.getImg(h);if(d)i.src=d}}
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 const toneOf=p=>PHOTOS.find(x=>'u:'+x.id===p)?.t||(seed(p||'')%2?'g':'b');
+/* dải chọn ảnh dùng chung cho mục tiêu và manifest */
+const ownPics=()=>[...new Set([...Object.values(S.goals),...Object.values(S.mani),...Object.values(S.photos),...Object.values(S.diary)].map(x=>x.pic).filter(p=>p.startsWith('h:')))];
+function picker(P,o){const a=o.area?.(),L=[...PHOTOS.filter(p=>p.a===a),...PHOTOS.filter(p=>p.a!==a)].map(p=>['u:'+p.id,p.alt]),mine=ownPics(),c=o.get();if(c.startsWith('h:'))mine.unshift(c);
+ P.innerHTML=`<label>Tải ảnh lên<input type="file" accept="image/*" aria-label="Tải ảnh của bạn lên"></label>`+[...[...new Set(mine)].map(p=>[p,'Ảnh của bạn']),...L].map(([u,t])=>`<button type="button" class="anh" data-s="done" data-u="${u}" aria-label="${esc(t)}" aria-pressed="${u===c}">${img(u,160)}</button>`).join('');fillImgs(P);P.scrollLeft=0;
+ P.querySelector('input').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;o.err('');try{o.set(await St.putImg(await shrink(f)));picker(P,o)}catch(x){o.err('Không đọc được ảnh này, thử ảnh khác nhé.')}};
+ P.onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;o.set(o.get()===b.dataset.u?'':b.dataset.u);P.querySelectorAll('[data-u]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.u===o.get()))}}
 function shrink(file,max=1100,q=.82){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image;i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
 
 /* ---------- bảng: xếp ảnh kín khung như cắt dán ---------- */
@@ -32,71 +38,89 @@ const goals=()=>Object.entries(S.goals).map(([id,g])=>({id,...g})).sort((a,b)=>a
 let laid='';
 function board(){const W=$('bang').clientWidth;if(!W)return;
  const C=W<600?4:W<1000?6:W<1560?8:10,cw=W/C,rh=Math.round(cw*(C===4?1.02:.94)),vh=innerHeight,G=goals();
- const key=text([W,vh,G,!!Object.keys(S.goals).length]);if(key===laid)return;laid=key;
+ const F=Object.entries(S.photos).map(([id,f])=>({id,...f})).sort((a,b)=>a.c-b.c||(a.id<b.id?-1:1)),heroPic=S.hero.pic||'u:'+HERO;
+ const key=text([W,vh,G,F,heroPic,ready]);if(key===laid)return;laid=key;
  const used=new Set,cell=(x,y)=>x+','+y,free=(x,y,w,h)=>{if(x+w>C)return false;for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(used.has(cell(x+i,y+j)))return false;return true};
  const take=(x,y,w,h)=>{for(let i=0;i<w;i++)for(let j=0;j<h;j++)used.add(cell(x+i,y+j))},T=[];
  const tw=4,th=3,tx=Math.floor((C-tw)/2),ty=C===4?2:1;take(tx,ty,tw,th);
  const want=C===4?[[2,2],[2,2],[2,3],[2,3],[4,3],[2,2]]:[[2,2],[2,3],[2,2],[2,3],[3,2]];let H=ty+th;
- G.forEach((g,i)=>{for(const[w,h]of[want[i%want.length],[2,2]]){let hit=null;for(let y=0;y<200&&!hit;y++)for(let x=0;x<=C-w;x++)if(free(x,y,w,h)){hit=[x,y];break}
-   const[x,y]=hit;if(y>H&&w!==2)continue;take(x,y,w,h);T.push({g,x,y,w,h});H=Math.max(H,y+h);break}});
+ [...G.map(g=>({g})),...F.map(f=>({f}))].forEach((it,i)=>{for(const[w,h]of[want[i%want.length],[2,2]]){let hit=null;for(let y=0;y<200&&!hit;y++)for(let x=0;x<=C-w;x++)if(free(x,y,w,h)){hit=[x,y];break}
+   const[x,y]=hit;if(y>H&&w!==2)continue;take(x,y,w,h);T.push({...it,x,y,w,h});H=Math.max(H,y+h);break}});
  H=Math.max(H,Math.ceil(vh/rh),C===4?11:5);
  const own=new Set(G.map(g=>g.pic)),pool=PHOTOS.filter(p=>!own.has('u:'+p.id)),fit=C===4?[[2,2],[2,3],[2,1],[1,2],[1,1]]:[[2,2],[2,3],[1,2],[2,2],[2,1],[1,1]];let n=0;
  /* mục tiêu không có ảnh riêng: mượn ảnh cùng lĩnh vực, chữ nằm trên giấy note */
  const borrow=a=>{let i=pool.findIndex(p=>p.a===a);if(i<0)i=0;return pool.length?pool.splice(i,1)[0]:PHOTOS[n++%PHOTOS.length]};
- for(const t of T)if(!t.g.pic)t.p=borrow(t.g.area);
+ for(const t of T)if(t.g&&!t.g.pic)t.p=borrow(t.g.area);
  for(let y=0;y<H;y++)for(let x=0;x<C;x++){if(used.has(cell(x,y)))continue;const s=(x*3+y*5+n)%2,L=[...fit.slice(s),...fit];
   const[w,h]=L.find(([w,h])=>y+h<=H&&free(x,y,w,h));take(x,y,w,h);const p=pool.length?pool.shift():PHOTOS[(n*7)%PHOTOS.length];n++;T.push({p,x,y,w,h})}
  T.sort((a,b)=>a.y-b.y||a.x-b.x);
  const at=t=>`grid-area:${t.y+1}/${t.x+1}/span ${t.h}/span ${t.w}`,px=t=>Math.min(1200,Math.ceil(Math.max(t.w*cw,t.h*rh*.75)*Math.min(2,devicePixelRatio||1)/320)*320);
  const word=document.activeElement===$('word')?$('word').value:null;
  $('bang').style.gridTemplateColumns=`repeat(${C},minmax(0,1fr))`;$('bang').style.gridAutoRows=rh+'px';
- const hero=`<div class="o anh" id="ten" data-t="b" style="${at({x:tx,y:ty,w:tw,h:th})}">${img('u:'+HERO,1280)}<h1>2027</h1><input id="word" maxlength="80" aria-label="Câu chủ đề của năm 2027" placeholder="Viết câu chủ đề của năm" autocomplete="off">${G.length||!ready?'':'<p>Thích tấm ảnh nào thì bấm vào đó để viết mục tiêu đầu tiên.</p>'}</div>`;
+ const hero=`<div class="o anh" id="ten" data-t="b" style="${at({x:tx,y:ty,w:tw,h:th})}">${img(heroPic,1280)}<h1>2027</h1><input id="word" maxlength="80" aria-label="Câu chủ đề của năm 2027" placeholder="Viết câu chủ đề của năm" autocomplete="off">${G.length||!ready?'':'<p>Thích tấm ảnh nào thì bấm vào đó để viết mục tiêu đầu tiên.</p>'}<div class="nut"><label>Tải ảnh lên bảng<input type="file" accept="image/*" multiple id="bF"></label><label>Đổi ảnh nền<input type="file" accept="image/*" id="hF"></label>${S.hero.pic?'<button type="button" id="hX">Về ảnh Sài Gòn</button>':''}</div></div>`;
  let done=false,h='';for(const t of T){if(!done&&(t.y>ty||(t.y===ty&&t.x>tx))){h+=hero;done=true}
   if(t.g){const g=t.g,p=g.pic||'u:'+t.p.id,sub=[g.month?'Tháng '+g.month:'',g.status==='todo'?'':STT[g.status].toLowerCase()].filter(Boolean).join(', ');
    h+=`<button type="button" class="o anh" data-g="${esc(g.id)}" data-t="${toneOf(p)}" data-s="${g.status}" style="${at(t)}" aria-label="${esc(g.title)}, ${STT[g.status].toLowerCase()}">${img(p,px(t))}${g.pic?`<span class="cap tay">${esc(g.title)}${sub?`<small>${sub}</small>`:''}</span>`:`<span class="note giay bang tay" style="--r:${tilt(g.id).toFixed(1)}deg">${esc(g.title)}${sub?`<small>${sub}</small>`:''}</span>`}</button>`}
+  else if(t.f)h+=`<button type="button" class="o anh" data-f="${esc(t.f.id)}" data-t="${toneOf(t.f.pic)}" data-s="doing" style="${at(t)}" aria-label="Ảnh của bạn, bấm để viết mục tiêu hoặc gỡ">${img(t.f.pic,px(t))}<span class="them tay">Viết mục tiêu</span></button>`;
   else h+=`<button type="button" class="o anh" data-p="${t.p.id}" data-t="${t.p.t}" style="${at(t)}" aria-label="Viết mục tiêu cho ảnh: ${esc(t.p.alt)}">${img('u:'+t.p.id,px(t))}<span class="them tay">Viết mục tiêu</span></button>`}
  if(!done)h+=hero;$('bang').innerHTML=h;const I=$('word');I.value=word??S.word.t;if(word!==null)I.focus();
- I.onchange=()=>{const t=I.value.trim();if(t!==S.word.t)edit((n,u)=>{n.word={t,u}})};I.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)I.blur()};fillImgs($('bang'))}
+ I.onchange=()=>{const t=I.value.trim();if(t!==S.word.t)edit((n,u)=>{n.word={t,u}})};I.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)I.blur()};
+ $('bF').onchange=e=>addPhotos([...e.target.files]);$('hF').onchange=async e=>{const f=e.target.files?.[0];if(!f||!ready)return;try{const p=await St.putImg(await shrink(f,1600)),b=S;await edit((n,u)=>{n.hero={pic:p,u}});undoable('Đã đổi ảnh nền 2027.',b)}catch(x){toast('Không đọc được ảnh này, thử ảnh khác nhé.')}};
+ if($('hX'))$('hX').onclick=()=>{const b=S;edit((n,u)=>{n.hero={pic:'',u}});undoable('Đã về ảnh Sài Gòn.',b)};fillImgs($('bang'))}
+async function addPhotos(L){if(!L.length||!ready)return;const b=S,P=[];let bad=0;for(const[i,f]of L.entries()){if(L.length>1)toast(`Đang thêm ảnh ${i+1} trên ${L.length}…`);try{P.push(await St.putImg(await shrink(f)))}catch(e){bad++}}
+ if(P.length)await edit((n,t)=>P.forEach((p,i)=>{n.photos[uid('p')+i]={pic:p,c:t+i,u:t}}));const m=(P.length?`Đã thêm ${P.length} ảnh lên bảng.`:'')+(bad?` ${bad} file không đọc được.`:'');P.length?undoable(m.trim(),b):toast(m.trim())}
 const text=St.text;
-$('bang').addEventListener('click',e=>{const b=e.target.closest('[data-g],[data-p]');if(!b||!ready)return;if(b.dataset.g)openGoal(b.dataset.g);else{const p=PHOTOS.find(x=>x.id===b.dataset.p);openGoal(null,{pic:'u:'+p.id,area:p.a})}});
+$('bang').addEventListener('click',e=>{const b=e.target.closest('[data-g],[data-p],[data-f]');if(!b||!ready)return;if(b.dataset.g)openGoal(b.dataset.g);else if(b.dataset.f)openGoal(null,{pic:S.photos[b.dataset.f].pic,photo:b.dataset.f});else{const p=PHOTOS.find(x=>x.id===b.dataset.p);openGoal(null,{pic:'u:'+p.id,area:p.a})}});
 
 /* ---------- mục tiêu ---------- */
-let cur=null,pic='';
+let cur=null,pic='',fromPhoto=null;
 $('gL').innerHTML=St.AREAS.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
 $('gM').innerHTML=['Cả năm',...Array.from({length:12},(_,i)=>'Tháng '+(i+1))].map((m,i)=>`<option value="${i}">${m}</option>`).join('');
 const stNow=()=>document.querySelector('[name=st]:checked')?.value||'todo';
 function view(){const show=pic||'u:'+(PHOTOS.find(p=>p.a===$('gL').value)||PHOTOS[0]).id,A=$('gA');A.dataset.t=toneOf(show);A.dataset.s=stNow();$('gC').textContent=$('gT').value||'';
- if($('gI').dataset.p!==show){$('gI').dataset.p=show;$('gI').style.visibility='';if(show.startsWith('u:'))$('gI').src=src(show.slice(2),960);else St.getImg(show.slice(2)).then(d=>{if($('gI').dataset.p===show)$('gI').src=d})}
- $('gP').querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===pic))}
-function strip(){const a=$('gL').value,L=[...PHOTOS.filter(p=>p.a===a),...PHOTOS.filter(p=>p.a!==a)].map(p=>['u:'+p.id,p.alt]);if(pic.startsWith('h:'))L.unshift([pic,'Ảnh của bạn']);
- $('gP').innerHTML=`<label>Ảnh của bạn<input type="file" accept="image/*" id="gF" aria-label="Chọn ảnh của bạn"></label>`+L.map(([u,t])=>`<button type="button" class="anh" data-s="done" data-u="${u}" aria-label="${esc(t)}" aria-pressed="false">${img(u,160)}</button>`).join('');fillImgs($('gP'));$('gP').scrollLeft=0;
- $('gF').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;$('gE').textContent='';try{pic=await St.putImg(await shrink(f));strip();view()}catch(err){$('gE').textContent='Không đọc được ảnh này, thử ảnh khác nhé.'}}}
-function openGoal(id,pre={}){cur=id;const g=id?S.goals[id]:null;pic=g?g.pic:pre.pic||'';$('gH').textContent=g?'Mục tiêu của bạn':'Mục tiêu mới';$('gT').value=g?.title||'';$('gN').value=g?.note||'';$('gL').value=g?.area||pre.area||'career';$('gM').value=g?.month||0;
- document.querySelector(`[name=st][value=${g?.status||'todo'}]`).checked=true;$('gD').hidden=!g;$('gE').textContent='';strip();view();$('gd').showModal();$('gd').scrollTop=0;if(!g&&matchMedia('(hover:hover)').matches)$('gT').focus();else $('gX').focus()}
-$('gP').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b){pic=pic===b.dataset.u?'':b.dataset.u;view()}});
+ if($('gI').dataset.p!==show){$('gI').dataset.p=show;$('gI').style.visibility='';if(show.startsWith('u:'))$('gI').src=src(show.slice(2),960);else St.getImg(show.slice(2)).then(d=>{if($('gI').dataset.p===show)$('gI').src=d})}}
+const strip=()=>picker($('gP'),{area:()=>$('gL').value,get:()=>pic,set:p=>{pic=p;view()},err:t=>{$('gE').textContent=t}});
+function openGoal(id,pre={}){cur=id;fromPhoto=pre.photo||null;const g=id?S.goals[id]:null;pic=g?g.pic:pre.pic||'';$('gH').textContent=g?'Mục tiêu của bạn':'Mục tiêu mới';$('gT').value=g?.title||'';$('gN').value=g?.note||'';$('gL').value=g?.area||pre.area||'career';$('gM').value=g?.month||0;
+ document.querySelector(`[name=st][value=${g?.status||'todo'}]`).checked=true;$('gD').hidden=!g&&!fromPhoto;$('gD').textContent=g?'Xoá':'Gỡ ảnh khỏi bảng';$('gE').textContent='';strip();view();$('gd').showModal();$('gd').scrollTop=0;if(!g&&matchMedia('(hover:hover)').matches)$('gT').focus();else $('gX').focus()}
 $('gS').addEventListener('change',view);$('gT').addEventListener('input',view);$('gL').addEventListener('change',()=>{strip();view()});$('gX').onclick=()=>$('gd').close();
 $('gf').addEventListener('submit',async e=>{e.preventDefault();const title=$('gT').value.trim();if(!title){$('gE').textContent='Bạn chưa viết mục tiêu.';$('gT').focus();return}
- const old=cur&&S.goals[cur],st=stNow(),v={title,note:$('gN').value.trim(),area:$('gL').value,month:+$('gM').value,status:st,pic,c:old?.c||Date.now()};$('gd').close();
- await set('goals',cur||uid('g'),v);if(st==='done'&&old?.status!=='done')toast('Đã đạt “'+title+'”. Tấm ảnh đã sáng màu thật.')});
-$('gD').onclick=async()=>{const b=S,t=S.goals[cur]?.title;$('gd').close();await drop('goals',cur);undoable('Đã xoá “'+t+'”.',b)};
+ const old=cur&&S.goals[cur],st=stNow(),v={title,note:$('gN').value.trim(),area:$('gL').value,month:+$('gM').value,status:st,pic,c:old?.c||Date.now()};const gone=fromPhoto;$('gd').close();
+ await edit((n,t)=>{const id=cur||uid('g');n.goals[id]={...v,u:t};delete n.del['g:'+id];if(gone&&n.photos[gone]){delete n.photos[gone];n.del['p:'+gone]=t}});if(st==='done'&&old?.status!=='done')toast('Đã đạt “'+title+'”. Tấm ảnh đã sáng màu thật.')});
+$('gD').onclick=async()=>{const b=S,t=S.goals[cur]?.title;$('gd').close();if(!cur){await drop('photos',fromPhoto);undoable('Đã gỡ một ảnh khỏi bảng.',b);return}await drop('goals',cur);undoable('Đã xoá “'+t+'”.',b)};
 $('moi').onclick=()=>{if(ready)openGoal(null)};
 
 /* ---------- manifest ---------- */
-const cleanM=s=>s.normalize('NFC').replace(/\s+/g,' ').trim().replace(/^[-–•*]+\s*/,'').replace(/^t[ôo]i\s+l[àa](?=[\s:.…]|$)[\s:.…]*/iu,'');
+/* "Tôi có 10 khách" tự tách thành mở đầu "Tôi có" và phần còn lại */
+const HEAD=[[/^t[ôo]i\s+l[àa](?=[\s:.…]|$)[\s:.…]*/iu,'Tôi là'],[/^t[ôo]i\s+c[óo](?=[\s:.…]|$)[\s:.…]*/iu,'Tôi có'],[/^t[ôo]i\s+[đd]ang(?=[\s:.…]|$)[\s:.…]*/iu,'Tôi đang'],[/^t[ôo]i\s+s[ốo]ng(?=[\s:.…]|$)[\s:.…]*/iu,'Tôi sống'],[/^t[ôo]i\s+[đd][ãa](?=[\s:.…]|$)[\s:.…]*/iu,'Tôi đã'],[/^t[ôo]i\s+[đd][ưu][ợo]c(?=[\s:.…]|$)[\s:.…]*/iu,'Tôi được']];
+function parseM(x,open){let t=x.normalize('NFC').replace(/\s+/g,' ').trim().replace(/^[-–•*]+\s*/,'');for(const[r,o]of HEAD)if(r.test(t)){t=t.replace(r,'');open=o;break}return{open,text:t}}
 const grow=t=>{if(!t?.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'},enter=e=>e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229;
-const size=t=>t.length<34?42:t.length<64?36:t.length<120?29:23,BACK=['b','anh','','g','anh2'],MP=['1780203938321-8d4869e0358f','1694347211886-03c47ce89c73','1627244714766-94dab62ed964','1766514855618-5221f47c0241','1532714502214-581d998d4c64','1783490244502-cd5f236e3780'];
-let maniKey='';
-function manifest(){const L=Object.entries(S.mani).sort((a,b)=>a[0]<b[0]?-1:1),key=text(L);if(key===maniKey)return;maniKey=key;const draft=$('mNew')?.value||'',foc=document.activeElement===$('mNew');
- $('mani').innerHTML=`<div class="to moi giay"><span class="tay" aria-hidden="true">Tôi là</span><textarea id="mNew" rows="1" maxlength="2000" enterkeyhint="done" aria-label="Viết tiếp câu: Tôi là" placeholder="editor có thu nhập 2.000$/tháng"></textarea><button type="button" class="btn" id="mAdd">Dán lên tường</button></div>`+
- L.map(([id,m],i)=>{const k=BACK[i%BACK.length],ph=k.startsWith('anh'),n=Math.floor(i/BACK.length)*2+(k==='anh2'?1:0),p=MP[n%MP.length];return`<article class="to ${ph?'':k}" data-m="${esc(id)}">${ph?`<div class="anh" data-t="${toneOf('u:'+p)}">${img('u:'+p,800)}</div>`:''}<button type="button" class="goc" data-x aria-label="Gỡ câu: Tôi là ${esc(m.text)}">✕</button><span class="tay" aria-hidden="true">Tôi là</span><button type="button" class="cau" style="--c:${size(m.text)}px" aria-label="Sửa câu: Tôi là ${esc(m.text)}">${esc(m.text)}</button></article>`}).join('');
- const T=$('mNew');T.value=draft;T.oninput=()=>grow(T);T.onkeydown=e=>{if(enter(e)){e.preventDefault();add()}};$('mAdd').onclick=add;grow(T);if(foc)T.focus()}
-async function add(){if(!ready)return;const L=$('mNew').value.split(/\n+/).map(cleanM).filter(Boolean);$('mNew').value='';if(!L.length){$('mNew').focus();return}
- await edit((n,t)=>L.forEach((x,i)=>{n.mani['m'+t.toString(36)+String(i).padStart(2,'0')+Math.random().toString(36).slice(2,5)]={text:x,u:t}}));$('mNew').focus()}
-$('mani').addEventListener('click',async e=>{const c=e.target.closest('[data-m]');if(!c||!ready)return;const id=c.dataset.m;
- if(e.target.closest('[data-x]')){const b=S;await drop('mani',id);undoable('Đã gỡ một câu manifest.',b);return}
- const q=e.target.closest('.cau');if(!q)return;const t=document.createElement('textarea');t.maxLength=2000;t.value=S.mani[id].text;t.enterKeyHint='done';t.setAttribute('aria-label','Sửa câu: Tôi là');t.style.fontSize=q.style.getPropertyValue('--c');q.replaceWith(t);grow(t);t.focus();t.setSelectionRange(t.value.length,t.value.length);let over=false;
- const end=async ok=>{if(over)return;over=true;const v=cleanM(t.value);maniKey='';if(ok&&v&&v!==S.mani[id]?.text)await set('mani',id,{text:v});else manifest()};
- t.oninput=()=>grow(t);t.onblur=()=>end(true);t.onkeydown=x=>{if(enter(x)){x.preventDefault();end(true)}else if(x.key==='Escape')end(false)}});
+const size=(t,p)=>(t.length<34?42:t.length<64?36:t.length<120?29:23)*(p?.86:1),BACK=['b','anh','','g','anh2'],MP=['1780203938321-8d4869e0358f','1694347211886-03c47ce89c73','1627244714766-94dab62ed964','1766514855618-5221f47c0241','1532714502214-581d998d4c64','1783490244502-cd5f236e3780'];
+const OPT=St.OPENS.map(o=>`<option>${o}</option>`).join('');
+const DR='vb2027-nhap',draft=()=>{try{const t=$('mNew').value,m=$('mMo').value;t||m||newPic?localStorage.setItem(DR,JSON.stringify({o:$('mOp').value,t,m,p:newPic})):localStorage.removeItem(DR)}catch(e){}};
+let maniKey='',newPic='';
+function manifest(){const L=Object.entries(S.mani).sort((a,b)=>a[0]<b[0]?-1:1),key=text(L);if(key===maniKey)return;const first=!maniKey;maniKey=key;
+ if(!$('mNew')){$('mani').innerHTML=`<div class="to moi giay"><select id="mOp" class="tay" aria-label="Mở đầu câu">${OPT}</select><textarea id="mNew" rows="1" maxlength="2000" aria-label="Viết tiếp câu" placeholder="editor có thu nhập 2.000$/tháng"></textarea><textarea id="mMo" rows="3" maxlength="20000" aria-label="Ghi thêm" placeholder="Ghi thêm: một ngày của mình lúc đó ra sao, làm với ai, ở đâu, cảm giác thế nào…"></textarea><div class="hang2"><label class="them-anh" id="mPl"><span>Tải ảnh lên</span><input type="file" accept="image/*" id="mF"></label><button type="button" class="btn" id="mAdd">Dán lên tường</button></div></div>`;
+  for(const i of['mNew','mMo'])$(i).oninput=e=>{grow(e.target);draft()};$('mOp').onchange=draft;try{const d=JSON.parse(localStorage.getItem(DR)||'null');if(d){if(St.OPENS.includes(d.o))$('mOp').value=d.o;$('mNew').value=String(d.t||'');$('mMo').value=String(d.m||'');if(/^h:[0-9a-f]{24}$/.test(d.p)){newPic=d.p;setTimeout(thumb)}}}catch(e){}$('mNew').onkeydown=e=>{if(enter(e)){e.preventDefault();$('mMo').focus()}};$('mAdd').onclick=add;
+  $('mF').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{newPic=await St.putImg(await shrink(f));thumb();draft()}catch(x){toast('Không đọc được ảnh này, thử ảnh khác nhé.')}}}
+ $('mani').querySelectorAll('[data-m]').forEach(x=>x.remove());
+ $('mani').insertAdjacentHTML('beforeend',L.map(([id,m],i)=>{const own=!!m.pic,k=own?'co':BACK[i%BACK.length],ph=own||k.startsWith('anh'),n=Math.floor(i/BACK.length)*2+(k==='anh2'?1:0),p=own?m.pic:'u:'+MP[n%MP.length],full=m.open+' '+m.text;
+  return`<button type="button" class="to ${own?'co':ph?'':k}" data-m="${esc(id)}" aria-label="Mở: ${esc(full)}">${ph?`<span class="anh" data-t="${toneOf(p)}"${own?' data-s="done"':''}>${img(p,own?1000:800)}</span>`:''}<span class="chu"><span class="tay">${esc(m.open)}</span><span class="cau" style="--c:${size(m.text,own)}px">${esc(m.text)}</span>${m.more.trim()?`<span class="nua">${esc(m.more.trim())}</span>`:''}</span></button>`}).join(''));
+ fillImgs($('mani'));if(first)for(const i of['mNew','mMo'])grow($(i))}
+async function thumb(){const l=$('mPl');l.classList.toggle('co',!!newPic);l.querySelector('span').textContent=newPic?'Đổi ảnh':'Tải ảnh lên';l.style.backgroundImage=newPic?`url(${await St.getImg(newPic.slice(2))})`:''}
+async function add(){if(!ready)return;const L=$('mNew').value.split(/\n+/).map(x=>parseM(x,$('mOp').value)).filter(x=>x.text),more=$('mMo').value.trim();if(!L.length){$('mNew').focus();toast('Viết tiếp câu “'+$('mOp').value+'…” trước đã nhé.');return}
+ const p=newPic;newPic='';thumb();$('mNew').value='';$('mMo').value='';grow($('mNew'));grow($('mMo'));
+ await edit((n,t)=>L.forEach((x,i)=>{n.mani['m'+t.toString(36)+String(i).padStart(2,'0')+Math.random().toString(36).slice(2,5)]={...x,more:i?'':more,pic:i?'':p,u:t}}));draft();toast(L.length>1?`Đã dán ${L.length} tấm lên tường.`:'Đã dán lên tường.')}
+/* mở một tấm: đọc, sửa, đổi ảnh */
+let curM=null,picM='';$('eO').innerHTML=OPT;
+function viewM(){const A=$('eA');A.dataset.t='b';A.dataset.s='done';A.classList.toggle('trong',!picM);$('eC').innerHTML=`<span class="tay">${esc($('eO').value)}</span><span class="cau">${esc($('eT').value)}</span>`;
+ const I=$('eI');I.hidden=!picM;if(picM&&I.dataset.p!==picM){I.dataset.p=picM;I.style.visibility='';if(picM.startsWith('u:'))I.src=src(picM.slice(2),960);else St.getImg(picM.slice(2)).then(d=>{if(I.dataset.p===picM)I.src=d})}}
+function openMani(id){const m=S.mani[id];if(!m)return;curM=id;picM=m.pic;$('eO').value=m.open;$('eT').value=m.text;$('eR').value=m.more;$('eE').textContent='';picker($('eP'),{get:()=>picM,set:p=>{picM=p;viewM()},err:t=>{$('eE').textContent=t}});viewM();$('md').showModal();$('md').scrollTop=0;grow($('eT'));grow($('eR'));$('eX').focus()}
+$('mani').addEventListener('click',e=>{const c=e.target.closest('[data-m]');if(c&&ready)openMani(c.dataset.m)});
+for(const i of['eT','eR'])$(i).addEventListener('input',e=>{grow(e.target);viewM()});$('eO').addEventListener('change',viewM);$('eX').onclick=()=>$('md').close();
+$('ef').addEventListener('submit',e=>{e.preventDefault();if(!parseM($('eT').value,$('eO').value).text){$('eE').textContent='Câu này đang trống.';$('eT').focus();return}$('md').close()});
+/* đóng bằng cách nào cũng giữ những gì vừa sửa, viết dài không sợ mất */
+$('md').addEventListener('close',async()=>{const id=curM,m=id&&S.mani[id];curM=null;if(!m)return;const x=parseM($('eT').value,$('eO').value),v={text:x.text||m.text,open:x.open,more:$('eR').value.trim(),pic:picM};if(v.text===m.text&&v.open===m.open&&v.more===m.more.trim()&&v.pic===m.pic)return;const b=S;await set('mani',id,v);undoable('Đã lưu tấm manifest.',b)});
+$('eD').onclick=async()=>{const b=S,id=curM;curM=null;$('md').close();await drop('mani',id);undoable('Đã gỡ một tấm manifest.',b)};
 
 /* ---------- nhật ký ---------- */
 let day=today(),lastT=day,dTm=null,listKey='';
@@ -127,12 +151,12 @@ function progress(){const G=goals(),n=G.filter(g=>g.status==='done').length;
 $('ds').addEventListener('click',async e=>{const k=e.target.closest('[data-k]'),g=e.target.closest('[data-g]');if(g)return openGoal(g.dataset.g);if(!k||!ready)return;const id=k.dataset.k,v=S.goals[id],b=S,on=v.status!=='done';await set('goals',id,{...v,status:on?'done':'doing'});document.querySelector(`[data-k="${CSS.escape(id)}"]`)?.focus();if(on)undoable('Đã đạt “'+v.title+'”.',b)});
 
 /* ---------- sao lưu ---------- */
-function status(){const c=Cloud.info(),n=St.count(S),has=n.goals+n.mani+n.diary>0;
+function status(){const c=Cloud.info(),n=St.count(S),has=n.goals+n.mani+n.diary+n.photos>0;
  const line=c.on?(c.err?`<b>Sao lưu lên mạng đang dừng.</b> ${esc(c.err)}`:c.at?`Đã sao lưu lên mạng: ${when(c.at)}.`:'Đang sao lưu lên mạng lần đầu…'):has?'Dữ liệu mới chỉ nằm trên máy này. <button type="button" class="lnk">Bật sao lưu lên mạng</button>':'Dữ liệu lưu trên máy này.';if($('tt').dataset.h!==line){$('tt').dataset.h=line;$('tt').innerHTML=line}
  $('s2').textContent=c.on?(c.err||(c.at?`Đang bật. Mỗi lần bạn sửa là tự gửi lên. Lần gần nhất: ${when(c.at)}.`:'Đang bật, đang gửi bản đầu tiên…')):'Chưa bật. Nếu mất máy hoặc xoá dữ liệu trình duyệt, chỉ lớp này cứu được.';
  $('sI').innerHTML=c.on&&!c.err?'<path d="M4 14l6 6L22 6"/>':'<circle class="tat" cx="13" cy="13" r="9"/>';$('cS').hidden=c.on&&!/Mã/.test(c.err);$('cN').hidden=$('cT').hidden=!c.on}
 async function lists(){const L=await St.snapshots();$('s1').textContent=`Tự lưu khi bạn viết, và giữ lại ${L.length||'các'} bản chụp theo thời gian để quay lại khi lỡ xoá.`;let R=[];
- const row=(x,w)=>{const n=x.state&&St.count(x.state);return`<li><span>${when(x.at)}<small>${w}${n?`: ${n.goals} mục tiêu, ${n.mani} câu manifest, ${n.diary} ngày nhật ký`:''}</small></span><button type="button" class="lnk" data-${x.state?'s':'c'}="${x.key}">Lấy lại</button></li>`};
+ const row=(x,w)=>{const n=x.state&&St.count(x.state);return`<li><span>${when(x.at)}<small>${w}${n?`: ${n.goals} mục tiêu, ${n.mani} câu manifest, ${n.diary} ngày nhật ký${n.photos?`, ${n.photos} ảnh trên bảng`:''}`:''}</small></span><button type="button" class="lnk" data-${x.state?'s':'c'}="${x.key}">Lấy lại</button></li>`};
  const show=()=>{$('bans').innerHTML=[...L.map(x=>[x,'Trên máy này']),...R.map(x=>[x,'Trên mạng'])].sort((a,b)=>b[0].at-a[0].at).map(([x,w])=>row(x,w)).join('')||'<li>Chưa có bản nào. Viết gì đó rồi quay lại đây.</li>'};show();
  if(Cloud.info().on)try{R=await Cloud.versions();show()}catch(e){}}
 function openSafe(){status();$('sE').textContent='';$('cE').textContent='';lists();$('sd').showModal();$('sd').scrollTop=0}
@@ -149,11 +173,11 @@ $('rs').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target
 let tT;function toast(m,fn){$('tM').textContent=m;$('tU').hidden=!fn;$('toast').classList.add('on');clearTimeout(tT);const off=()=>$('toast').classList.remove('on');$('tU').onclick=()=>{off();fn?.()};tT=setTimeout(off,fn?8000:3600)}
 const PANES=[...document.querySelectorAll('[data-pane]')],now=()=>PANES.find(p=>!p.hidden)?.dataset.pane;
 function draw(){const p=now();if(p==='muc-tieu')board();if(p==='manifest')manifest();if(p==='nhat-ky')diary();if(p==='tien-do')progress();status()}
-function show(){const h=location.hash.slice(1),c=PANES.some(p=>p.dataset.pane===h)?h:'muc-tieu';flush();PANES.forEach(p=>{p.hidden=p.dataset.pane!==c});$('the').querySelectorAll('a').forEach(a=>a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('moi').hidden=c!=='muc-tieu'&&c!=='tien-do';scrollTo(0,0);draw();if(c==='manifest')grow($('mNew'))}
-addEventListener('hashchange',show);let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(now()==='muc-tieu')board();grow($('dT'));grow($('mNew'))},120)});
+function show(){const h=location.hash.slice(1),c=PANES.some(p=>p.dataset.pane===h)?h:'muc-tieu';flush();PANES.forEach(p=>{p.hidden=p.dataset.pane!==c});$('the').querySelectorAll('a').forEach(a=>a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('moi').hidden=c!=='muc-tieu'&&c!=='tien-do';scrollTo(0,0);draw();if(c==='manifest'){grow($('mNew'));grow($('mMo'))}}
+addEventListener('hashchange',show);let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(now()==='muc-tieu')board();for(const i of['dT','mNew','mMo'])grow($(i))},120)});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id==='sd'){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 document.addEventListener('visibilitychange',async()=>{if(!ready)return;if(document.hidden){await flush();if(cloudT)push();return}
  try{S=St.merge(S,await St.commit(S))}catch(e){}if(dTm===null)openDay(day===lastT?today():day,true);draw();if(Cloud.info().on)push()});
 addEventListener('pagehide',flush);addEventListener('online',()=>later(500));
-(async()=>{show();S=await St.load();ready=true;$('dT').readOnly=false;laid='';maniKey='';openDay(today());draw();document.fonts?.ready.then(()=>{grow($('dT'));grow($('mNew'))});try{navigator.storage?.persist?.()}catch(e){}if(Cloud.info().on)push()})();
+(async()=>{show();S=await St.load();ready=true;$('dT').readOnly=false;laid='';maniKey='';openDay(today());draw();document.fonts?.ready.then(()=>{for(const i of['dT','mNew','mMo'])grow($(i))});try{navigator.storage?.persist?.()}catch(e){}if(Cloud.info().on)push()})();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

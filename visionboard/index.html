@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preload" href="font/square-peg-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/noto-serif-display-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -65,9 +65,23 @@
   <div class="hai"><label class="f">Lĩnh vực<select id="gL"></select></label><label class="f">Muốn đạt vào<select id="gM"></select></label></div>
   <fieldset><legend>Đang ở đâu</legend><div class="ba" id="gS">
    <label><input type="radio" name="st" value="todo"><span>Chưa bắt đầu</span></label><label><input type="radio" name="st" value="doing"><span>Đang làm</span></label><label><input type="radio" name="st" value="done"><span>Đã đạt</span></label></div></fieldset>
-  <fieldset><legend>Ảnh</legend><div id="gP"></div></fieldset>
+  <fieldset><legend>Ảnh</legend><div id="gP" class="dai"></div></fieldset>
   <p class="loi" id="gE" role="alert"></p>
   <div class="hang"><button class="btn" id="gO">Lưu mục tiêu</button><button type="button" class="xoa" id="gD">Xoá</button></div>
+ </div>
+</form></dialog>
+
+<dialog id="md" class="giay" aria-labelledby="eH"><form id="ef" novalidate>
+ <div class="anh" id="eA"><img id="eI" alt=""><span class="cap" id="eC"></span></div>
+ <div class="nd">
+  <button type="button" class="dong" id="eX" aria-label="Đóng">✕</button>
+  <h2 id="eH">Tấm manifest</h2>
+  <label class="f">Mở đầu<select id="eO"></select></label>
+  <label class="f">Viết tiếp<textarea id="eT" rows="1" maxlength="2000"></textarea></label>
+  <label class="f">Ghi thêm, dài bao nhiêu cũng được<textarea id="eR" rows="5" maxlength="20000" placeholder="Một ngày của mình lúc đó ra sao, làm với ai, ở đâu, cảm giác thế nào…"></textarea></label>
+  <fieldset><legend>Ảnh</legend><div id="eP" class="dai"></div></fieldset>
+  <p class="loi" id="eE" role="alert"></p>
+  <div class="hang"><button class="btn">Lưu lại</button><button type="button" class="xoa" id="eD">Gỡ tấm này</button></div>
  </div>
 </form></dialog>
 
@@ -94,6 +108,6 @@
 </dialog>
 
 <div id="toast" role="status"><span id="tM"></span><button type="button" id="tU">Hoàn tác</button></div>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>

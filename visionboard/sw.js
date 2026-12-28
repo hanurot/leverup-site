@@ -1,5 +1,5 @@
-const C='vb-v4',ANH='vb-anh';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.json','./icon-192.png','./apple-touch-icon.png','./style.css?v=4','./app.js?v=4','./store.js?v=4','./cloud.js?v=4','./photos.js?v=4'])));self.skipWaiting()});
+const C='vb-v5',ANH='vb-anh';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.json','./icon-192.png','./apple-touch-icon.png','./style.css?v=5','./app.js?v=5','./store.js?v=5','./cloud.js?v=5','./photos.js?v=5'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('vb-')&&k!==C&&k!==ANH).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);
  /* ảnh Unsplash không đổi nên lấy bản đã lưu trước; dữ liệu GitHub thì không bao giờ lưu vào đây */
