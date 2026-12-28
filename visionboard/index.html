@@ -386,7 +386,7 @@ async function swapDiary(next){const ks=new Set([...Object.keys(diary),...Object
 async function flushDiary(){if(dTm===null)return;clearTimeout(dTm);dTm=null;const k=day,ok=await saveDay(k);if(k===day&&dTm===null){const n=new Date();$("dS").textContent=ok?"Đã lưu lúc "+p2(n.getHours())+":"+p2(n.getMinutes())+".":"Chưa lưu được. Hãy chép lại phần vừa viết."}}
 function setEntry(part){const e={t:"",m:null,...diary[day],...part,u:Date.now()};if(e.t.trim()||e.m!==null)diary[day]=e;else delete diary[day];
  $("dS").textContent="Đang lưu…";clearTimeout(dTm);dTm=setTimeout(flushDiary,400)}
-const full=k=>{const d=toDate(k);return DOW[d.getDay()]+", "+d.getDate()+"\u00a0tháng\u00a0"+(d.getMonth()+1)+(d.getFullYear()===new Date().getFullYear()?"":", "+d.getFullYear())};
+const full=k=>{const d=toDate(k);return DOW[d.getDay()].replace(" ","\u00a0")+", "+d.getDate()+"\u00a0tháng\u00a0"+(d.getMonth()+1)+(d.getFullYear()===new Date().getFullYear()?"":", "+d.getFullYear())};
 function moods(){$("dM").innerHTML=MOODS.map((m,i)=>`<button type="button" class="chip" data-m="${i}" aria-pressed="${diary[day]?.m===i}">${m}</button>`).join("")}
 function openDay(k){flushDiary();const T=today();day=k>T?T:k;lastToday=T;
  $("dH").textContent=(day===T?"Hôm nay, ":day===addDay(T,-1)?"Hôm qua, ":"")+(day>=addDay(T,-1)?full(day).replace(/^./,c=>c.toLowerCase()):full(day));
