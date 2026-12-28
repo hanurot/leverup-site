@@ -76,6 +76,7 @@ button.to{width:100%;cursor:pointer}
 .to.co .chu{max-width:none;padding:120px clamp(20px,2.2vw,34px) 30px;text-align:left;background:linear-gradient(transparent,rgb(0 0 0/.62) 96px,rgb(0 0 0/.86))}
 .to.co .nua{margin-top:12px}
 button.to:hover>.anh img{transform:scale(1.025)}
+.to.goi>.anh::after{background:rgb(0 0 0/.5)}.to.goi .nua{text-wrap:balance;margin-top:6px;font-size:17px}.to.goi .tay{font-size:52px;color:#e6f3df}
 .to.moi{color:var(--bien);background-color:var(--giay);justify-content:flex-start;padding:34px clamp(20px,2.4vw,36px) 28px;align-items:stretch;text-align:left}
 .to.moi select{align-self:flex-start;border:0;background:none;color:#1c6b41;font-size:48px;line-height:1.1;padding:0 6px 0 0;cursor:pointer;min-height:56px}.to.moi option{font:400 17px var(--thuong);color:var(--bien);background:var(--giay)}
 .to.moi textarea{display:block;width:100%;border:0;background:none;resize:none;overflow:hidden;outline:0;padding:4px 0;color:var(--bien);font:300 31px/1.25 var(--chan);min-height:2.75em;border-bottom:1.5px solid rgb(11 42 74/.35)}

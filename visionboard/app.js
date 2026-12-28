@@ -1,6 +1,6 @@
-import * as St from './store.js?v=5';
-import * as Cloud from './cloud.js?v=5';
-import {PHOTOS,HERO,src} from './photos.js?v=5';
+import * as St from './store.js?v=6';
+import * as Cloud from './cloud.js?v=6';
+import {PHOTOS,HERO,src} from './photos.js?v=6';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DOW=['chủ nhật','thứ Hai','thứ Ba','thứ Tư','thứ Năm','thứ Sáu','thứ Bảy'],MOODS=['Mệt','Bình thường','Ổn','Rất tốt'],STT={todo:'Chưa bắt đầu',doing:'Đang làm',done:'Đã đạt'};
 const pad=n=>String(n).padStart(2,'0'),today=()=>St.ymd(new Date()),addDay=(k,n)=>{const d=St.toDate(k);d.setDate(d.getDate()+n);return St.ymd(d)};
@@ -95,18 +95,21 @@ const HEAD=[[/^t[ôo]i\s+l[àa](?=[\s:.…]|$)[\s:.…]*/iu,'Tôi là'],[/^t[ôo
 function parseM(x,open){let t=x.normalize('NFC').replace(/\s+/g,' ').trim().replace(/^[-–•*]+\s*/,'');for(const[r,o]of HEAD)if(r.test(t)){t=t.replace(r,'');open=o;break}return{open,text:t}}
 const grow=t=>{if(!t?.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'},enter=e=>e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229;
 const size=(t,p)=>(t.length<34?42:t.length<64?36:t.length<120?29:23)*(p?.86:1),BACK=['b','anh','','g','anh2'],MP=['1780203938321-8d4869e0358f','1694347211886-03c47ce89c73','1627244714766-94dab62ed964','1766514855618-5221f47c0241','1532714502214-581d998d4c64','1783490244502-cd5f236e3780'];
+/* tấm gợi ý lấp chỗ trống: câu mở đầu, câu hỏi, ảnh */
+const ASK=[['Tôi có','Căn phòng, chiếc xe, những khách quen nào?','1564078516393-cf04bd966897'],['Tôi đang','Một ngày làm nghề của mình diễn ra thế nào?','1627244714766-94dab62ed964'],['Tôi sống','Ở thành phố nào, cùng với ai?','1780203938338-4b9f87d5a91b'],['Tôi đã','Làm được điều gì mà trước đây mình từng ngại?','1662589536685-9aa2333e24ad'],['Tôi được','Ai tin tưởng giao việc, trả công bao nhiêu?','1617085698366-21efd98b43e5'],['Tôi là','Người thế nào với gia đình và bạn bè?','1699811250840-ccdc93e869f0'],['Tôi có','Sức khoẻ và thân hình ra sao?','1623428187969-5da2dcea5ebf'],['Tôi đang','Đi đâu, nhìn thấy gì ngoài cửa sổ?','1565444007614-6b38c78224df']];
 const OPT=St.OPENS.map(o=>`<option>${o}</option>`).join('');
 const DR='vb2027-nhap',draft=()=>{try{const t=$('mNew').value,m=$('mMo').value;t||m||newPic?localStorage.setItem(DR,JSON.stringify({o:$('mOp').value,t,m,p:newPic})):localStorage.removeItem(DR)}catch(e){}};
 let maniKey='',newPic='';
-function manifest(){const L=Object.entries(S.mani).sort((a,b)=>a[0]<b[0]?-1:1),key=text(L);if(key===maniKey)return;const first=!maniKey;maniKey=key;
+function manifest(){const L=Object.entries(S.mani).sort((a,b)=>a[0]<b[0]?-1:1),cols=Math.max(1,Math.floor($('mani').clientWidth/340)),key=text([L,cols]);if(key===maniKey)return;const first=!maniKey;maniKey=key;
  if(!$('mNew')){$('mani').innerHTML=`<div class="to moi giay"><select id="mOp" class="tay" aria-label="Mở đầu câu">${OPT}</select><textarea id="mNew" rows="1" maxlength="2000" aria-label="Viết tiếp câu" placeholder="editor có thu nhập 2.000$/tháng"></textarea><textarea id="mMo" rows="3" maxlength="20000" aria-label="Ghi thêm" placeholder="Ghi thêm: một ngày của mình lúc đó ra sao, làm với ai, ở đâu, cảm giác thế nào…"></textarea><div class="hang2"><label class="them-anh" id="mPl"><span>Tải ảnh lên</span><input type="file" accept="image/*" id="mF"></label><button type="button" class="btn" id="mAdd">Dán lên tường</button></div></div>`;
-  for(const i of['mNew','mMo'])$(i).oninput=e=>{grow(e.target);draft()};$('mOp').onchange=draft;try{const d=JSON.parse(localStorage.getItem(DR)||'null');if(d){if(St.OPENS.includes(d.o))$('mOp').value=d.o;$('mNew').value=String(d.t||'');$('mMo').value=String(d.m||'');if(/^h:[0-9a-f]{24}$/.test(d.p)){newPic=d.p;setTimeout(thumb)}}}catch(e){}$('mNew').onkeydown=e=>{if(enter(e)){e.preventDefault();$('mMo').focus()}};$('mAdd').onclick=add;
+  for(const i of['mNew','mMo'])$(i).oninput=e=>{grow(e.target);draft()};$('mOp').onchange=draft;try{const d=JSON.parse(localStorage.getItem(DR)||'null');if(d){if(St.OPENS.includes(d.o))$('mOp').value=d.o;$('mNew').value=String(d.t||'');$('mMo').value=String(d.m||'');if(/^(h:[0-9a-f]{24}|u:[\w-]{5,60})$/.test(d.p)){newPic=d.p;setTimeout(thumb)}}}catch(e){}$('mNew').onkeydown=e=>{if(enter(e)){e.preventDefault();$('mMo').focus()}};$('mAdd').onclick=add;
   $('mF').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{newPic=await St.putImg(await shrink(f));thumb();draft()}catch(x){toast('Không đọc được ảnh này, thử ảnh khác nhé.')}}}
- $('mani').querySelectorAll('[data-m]').forEach(x=>x.remove());
+ $('mani').querySelectorAll('[data-m],[data-a]').forEach(x=>x.remove());
+ const n0=L.length+1,all=cols===1?Math.max(4,n0):Math.max(cols*2,Math.ceil(n0/cols)*cols),used=new Set(L.map(x=>x[1].pic)),ask=ASK.map((a,i)=>[a,i]).filter(([a])=>!used.has('u:'+a[2])).slice(0,all-n0);
  $('mani').insertAdjacentHTML('beforeend',L.map(([id,m],i)=>{const own=!!m.pic,k=own?'co':BACK[i%BACK.length],ph=own||k.startsWith('anh'),n=Math.floor(i/BACK.length)*2+(k==='anh2'?1:0),p=own?m.pic:'u:'+MP[n%MP.length],full=m.open+' '+m.text;
-  return`<button type="button" class="to ${own?'co':ph?'':k}" data-m="${esc(id)}" aria-label="Mở: ${esc(full)}">${ph?`<span class="anh" data-t="${toneOf(p)}"${own?' data-s="done"':''}>${img(p,own?1000:800)}</span>`:''}<span class="chu"><span class="tay">${esc(m.open)}</span><span class="cau" style="--c:${size(m.text,own)}px">${esc(m.text)}</span>${m.more.trim()?`<span class="nua">${esc(m.more.trim())}</span>`:''}</span></button>`}).join(''));
+  return`<button type="button" class="to ${own?'co':ph?'':k}" data-m="${esc(id)}" aria-label="Mở: ${esc(full)}">${ph?`<span class="anh" data-t="${toneOf(p)}"${own?' data-s="done"':''}>${img(p,own?1000:800)}</span>`:''}<span class="chu"><span class="tay">${esc(m.open)}</span><span class="cau" style="--c:${size(m.text,own)}px">${esc(m.text)}</span>${m.more.trim()?`<span class="nua">${esc(m.more.trim())}</span>`:''}</span></button>`}).join('')+ask.map(([a,i])=>`<button type="button" class="to goi" data-a="${i}" aria-label="Viết tấm: ${a[0]}. ${a[1]}"><span class="anh" data-t="${toneOf('u:'+a[2])}">${img('u:'+a[2],800)}</span><span class="chu"><span class="tay">${a[0]}…</span><span class="nua">${a[1]}</span></span></button>`).join(''));
  fillImgs($('mani'));if(first)for(const i of['mNew','mMo'])grow($(i))}
-async function thumb(){const l=$('mPl');l.classList.toggle('co',!!newPic);l.querySelector('span').textContent=newPic?'Đổi ảnh':'Tải ảnh lên';l.style.backgroundImage=newPic?`url(${await St.getImg(newPic.slice(2))})`:''}
+async function thumb(){const l=$('mPl');l.classList.toggle('co',!!newPic);l.querySelector('span').textContent=newPic?'Đổi ảnh':'Tải ảnh lên';l.style.backgroundImage=newPic?`url(${newPic.startsWith('u:')?src(newPic.slice(2),480):await St.getImg(newPic.slice(2))})`:''}
 async function add(){if(!ready)return;const L=$('mNew').value.split(/\n+/).map(x=>parseM(x,$('mOp').value)).filter(x=>x.text),more=$('mMo').value.trim();if(!L.length){$('mNew').focus();toast('Viết tiếp câu “'+$('mOp').value+'…” trước đã nhé.');return}
  const p=newPic;newPic='';thumb();$('mNew').value='';$('mMo').value='';grow($('mNew'));grow($('mMo'));
  await edit((n,t)=>L.forEach((x,i)=>{n.mani['m'+t.toString(36)+String(i).padStart(2,'0')+Math.random().toString(36).slice(2,5)]={...x,more:i?'':more,pic:i?'':p,u:t}}));draft();toast(L.length>1?`Đã dán ${L.length} tấm lên tường.`:'Đã dán lên tường.')}
@@ -115,7 +118,8 @@ let curM=null,picM='';$('eO').innerHTML=OPT;
 function viewM(){const A=$('eA');A.dataset.t='b';A.dataset.s='done';A.classList.toggle('trong',!picM);$('eC').innerHTML=`<span class="tay">${esc($('eO').value)}</span><span class="cau">${esc($('eT').value)}</span>`;
  const I=$('eI');I.hidden=!picM;if(picM&&I.dataset.p!==picM){I.dataset.p=picM;I.style.visibility='';if(picM.startsWith('u:'))I.src=src(picM.slice(2),960);else St.getImg(picM.slice(2)).then(d=>{if(I.dataset.p===picM)I.src=d})}}
 function openMani(id){const m=S.mani[id];if(!m)return;curM=id;picM=m.pic;$('eO').value=m.open;$('eT').value=m.text;$('eR').value=m.more;$('eE').textContent='';picker($('eP'),{get:()=>picM,set:p=>{picM=p;viewM()},err:t=>{$('eE').textContent=t}});viewM();$('md').showModal();$('md').scrollTop=0;grow($('eT'));grow($('eR'));$('eX').focus()}
-$('mani').addEventListener('click',e=>{const c=e.target.closest('[data-m]');if(c&&ready)openMani(c.dataset.m)});
+$('mani').addEventListener('click',e=>{const c=e.target.closest('[data-m]'),a=e.target.closest('[data-a]');if(c&&ready)openMani(c.dataset.m);
+ if(a&&ready){const[o,,p]=ASK[a.dataset.a];$('mOp').value=o;if(!newPic.startsWith('h:'))newPic='u:'+p;thumb();draft();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('mNew').focus({preventScroll:true})}});
 for(const i of['eT','eR'])$(i).addEventListener('input',e=>{grow(e.target);viewM()});$('eO').addEventListener('change',viewM);$('eX').onclick=()=>$('md').close();
 $('ef').addEventListener('submit',e=>{e.preventDefault();if(!parseM($('eT').value,$('eO').value).text){$('eE').textContent='Câu này đang trống.';$('eT').focus();return}$('md').close()});
 /* đóng bằng cách nào cũng giữ những gì vừa sửa, viết dài không sợ mất */
@@ -174,7 +178,7 @@ let tT;function toast(m,fn){$('tM').textContent=m;$('tU').hidden=!fn;$('toast').
 const PANES=[...document.querySelectorAll('[data-pane]')],now=()=>PANES.find(p=>!p.hidden)?.dataset.pane;
 function draw(){const p=now();if(p==='muc-tieu')board();if(p==='manifest')manifest();if(p==='nhat-ky')diary();if(p==='tien-do')progress();status()}
 function show(){const h=location.hash.slice(1),c=PANES.some(p=>p.dataset.pane===h)?h:'muc-tieu';flush();PANES.forEach(p=>{p.hidden=p.dataset.pane!==c});$('the').querySelectorAll('a').forEach(a=>a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('moi').hidden=c!=='muc-tieu'&&c!=='tien-do';scrollTo(0,0);draw();if(c==='manifest'){grow($('mNew'));grow($('mMo'))}}
-addEventListener('hashchange',show);let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(now()==='muc-tieu')board();for(const i of['dT','mNew','mMo'])grow($(i))},120)});
+addEventListener('hashchange',show);let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(now()==='muc-tieu')board();if(now()==='manifest')manifest();for(const i of['dT','mNew','mMo'])grow($(i))},120)});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id==='sd'){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 document.addEventListener('visibilitychange',async()=>{if(!ready)return;if(document.hidden){await flush();if(cloudT)push();return}
  try{S=St.merge(S,await St.commit(S))}catch(e){}if(dTm===null)openDay(day===lastT?today():day,true);draw();if(Cloud.info().on)push()});
