@@ -2,493 +2,98 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vision board 2027</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vision 2027">
-<meta name="theme-color" content="#ff7a3c">
+<meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
-<style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#16121f);--ink:light-dark(#1d1530,#f4eefb);--mute:light-dark(#5d5470,#b9aecb);
---card:light-dark(#ffffff,#221c2e);--line:light-dark(#ece6f3,#342b44);--soft:light-dark(#f6f2fa,#1e1829);
---sun1:#ff5a3c;--sun2:#ffb03b;--acc:#ff3d6e;--deep:light-dark(#2a1747,#0f0a18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-[hidden]{display:none!important}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-button,input,select,textarea{font:inherit;color:inherit}
-.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-header{background:linear-gradient(135deg,var(--sun1),var(--sun2));color:#2a0f08;position:relative;overflow:hidden}
-header svg.sun{position:absolute;right:-60px;bottom:-120px;width:min(520px,70vw);opacity:.9;pointer-events:none}
-.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;position:relative}
-h1{font-size:clamp(34px,5.2vw,52px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
-.year{font-size:clamp(64px,13vw,150px);font-weight:800;line-height:.85;margin:0 0 4px;color:#fff;letter-spacing:-.04em}
-#word{display:block;margin-top:10px;background:rgba(255,255,255,.28);border:0;border-radius:12px;padding:10px 14px;width:min(520px,100%);font-size:17px;font-weight:600;color:#2a0f08}
-#word::placeholder{color:#5a2b1c}
-#word:focus{outline:3px solid #fff;outline-offset:2px}
-.stats{display:flex;gap:22px;flex-wrap:wrap}
-.stat b{display:block;font-size:clamp(28px,4vw,40px);line-height:1;font-weight:800}
-.stat span{font-size:14px;font-weight:600}
-.bar{height:12px;background:rgba(255,255,255,.35);border-radius:99px;margin-top:18px;overflow:hidden;position:relative}
-.bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .5s}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;flex:1 1 420px;scrollbar-width:thin}
-.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
-.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
-#q{border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;font-size:16px;background:var(--card);flex:0 1 240px}
-.btn{border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer;background:var(--acc);color:#fff;font-size:16px}
-.btn.ghost{background:var(--soft);color:var(--ink)}
-.btn.danger{background:transparent;color:#d6283f;border:2px solid currentColor}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#board{columns:4 250px;column-gap:16px}
-.card{break-inside:avoid;margin:0 0 16px;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 8px 22px -14px rgba(40,10,60,.45);display:block;width:100%;text-align:left;padding:0;cursor:pointer;position:relative}
-.card img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover}
-.card .fill{height:110px;display:flex;align-items:flex-end;padding:14px;font-weight:800;font-size:22px;color:#fff;line-height:1.1}
-.card .body{padding:14px 16px 16px}
-.card h3{margin:0 0 4px;font-size:18px;line-height:1.3}
-.card p{margin:0 0 10px;color:var(--mute);font-size:15px;white-space:pre-wrap}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:600}
-.tag{border-radius:99px;padding:3px 10px;color:#fff}
-.st{border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--mute)}
-.card.done .st{background:#1f9d55;color:#fff}
-.card.doing .st{background:#ffd34d;color:#3b2a00}
-.card.done h3::after{content:" ✓";color:#1f9d55}
-.tick{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1d1530;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.card.done .tick{background:#1f9d55;color:#fff}
-.empty{border:2px dashed var(--line);border-radius:22px;padding:clamp(22px,4vw,44px);text-align:center;max-width:760px;margin:10px auto}
-.empty h2{margin:0 0 6px;font-size:26px}
-.empty p{color:var(--mute);margin:0 0 16px}
-.ideas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
-.small{font-size:13px;color:var(--mute)}
-.areas h2{margin:0 0 14px;font-size:24px}
-.rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
-.track{height:14px;background:var(--line);border-radius:99px;overflow:hidden;display:flex}
-.track i{display:block;height:100%}
-.row b{text-align:right}
-#ov{position:fixed;inset:0;background:rgba(15,8,25,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
-#ov.on{display:flex}
-form{background:var(--card);border-radius:20px;width:min(560px,100%);max-height:100%;overflow:auto;padding:22px}
-form h2{margin:0 0 14px;font-size:24px}
-label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
-form input[type=text],form textarea,form select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--bg)}
-textarea{min-height:84px;resize:vertical}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.pv{margin-top:8px;border-radius:12px;overflow:hidden;display:none;position:relative}
-.pv img{width:100%;max-height:220px;object-fit:cover;display:block}
-.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:20px}
-.acts div{display:flex;gap:10px;flex-wrap:wrap}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:14px;display:none;align-items:center;gap:12px;z-index:20;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
-#toast.on{display:flex}
-#toast button{background:transparent;border:2px solid currentColor;color:inherit;border-radius:10px;padding:6px 12px;min-height:40px;font-weight:700;cursor:pointer}
-#mode{margin:0 0 14px}
-.mani{background:var(--deep);color:#fff}
-.mani .wrap{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:14px clamp(28px,5vw,72px)}
-.mani h2{text-wrap:balance;margin:0 0 8px;font-size:clamp(26px,3vw,34px);line-height:1.15;font-weight:800}
-.mani p{margin:0;color:#cdbfe2;font-size:15px}
-.mani ul{list-style:none;margin:0;padding:0}
-.ml{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:.4em;align-items:start;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:clamp(20px,2.3vw,27px);line-height:1.4;font-weight:600}
-.ml:focus-within{border-bottom-color:var(--sun2);box-shadow:0 1px 0 var(--sun2)}
-.ml>span{color:var(--sun2);font-weight:800;white-space:nowrap}
-.ml .tx{background:none;border:0;padding:0;text-align:left;cursor:text;overflow-wrap:anywhere}
-.ml textarea{display:block;width:100%;min-height:1.4em;padding:0;border:0;outline:0;background:none;resize:none;overflow:hidden;caret-color:var(--sun2)}
-.ml textarea::placeholder{color:#b3a6c9;opacity:1;font-weight:500}
-.ml .ic{width:44px;height:44px;margin:-4px -8px -4px 0;border:0;border-radius:12px;background:none;color:#cdbfe2;font-size:18px;line-height:1;cursor:pointer}
-.ml .ic:hover{background:rgba(255,255,255,.12);color:#fff}
-.mani .btn{background:var(--sun2);color:#2a0f08;margin:-4px 0}
-.mani :focus-visible:not(textarea){outline-color:var(--sun2)}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:0}
-.tabs .wrap{display:flex;gap:clamp(20px,3vw,40px)}
-.tabs a{display:flex;align-items:center;justify-content:center;min-height:56px;border-block:4px solid transparent;color:var(--mute);text-decoration:none;font-weight:600;font-size:17px;white-space:nowrap}
-.tabs a:hover{color:var(--ink)}
-.tabs a[aria-current]{color:var(--ink);font-weight:800;border-bottom-color:var(--acc)}
-.tabs a:focus-visible{outline-offset:-3px}
-.pane{flex:1 0 auto}
-.foot{border-top:1px solid var(--line);padding-block:18px}
-.foot p{margin:0 0 6px}
-.dia{background:var(--soft)}
-.dia .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px);align-items:start}
-.dia h2{margin:0;font-size:clamp(24px,2.8vw,32px);line-height:1.2;font-weight:800;text-wrap:balance}
-.dia h3{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:800}
-.dn{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
-.dn .btn{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 16px}
-.dn .btn:disabled{opacity:.4;cursor:default}
-.dn .ar{width:48px;padding:0;font-size:22px;line-height:1}
-.dn input{border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;font-size:16px;background:var(--card)}
-.mood{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.mood>span{font-weight:600;margin-right:4px}
-#dT{display:block;width:100%;min-height:288px;padding:12px 18px;border:2px solid var(--line);border-radius:18px;font-size:17px;line-height:32px;resize:none;overflow:hidden;background:linear-gradient(transparent 31px,var(--line) 31px) 0 0/100% 32px content-box content-box,linear-gradient(var(--card),var(--card)) border-box border-box}
-#dT::placeholder{color:var(--mute);opacity:1}
-#dS{margin:8px 0 0}
-#dQ{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;font-size:16px;background:var(--card);margin:6px 0 8px}
-.en{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:16px 0;cursor:pointer}
-.en:hover .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.en .d b{display:block;font-size:30px;line-height:1;font-weight:800;color:var(--acc)}
-.en .d span,.en .h{font-size:13px;color:var(--mute);font-weight:600}
-.en .d span{display:block;margin-top:4px}
-.en .t{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;margin-top:2px}
-.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:13px}
-@media(max-width:1024px){.ml.new textarea{min-height:2.8em}}
-@media(max-width:860px){.mani .wrap,.dia .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.ml.new{grid-template-columns:auto minmax(0,1fr);row-gap:14px;border-bottom:0;box-shadow:none;padding-bottom:0}.ml.new textarea{min-height:2.8em}.ml.new .btn{grid-column:1/-1;margin:0}}
-@media(max-width:600px){.tabs{padding-inline:8px}.tabs .wrap{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0}.tabs a{font-size:15px;padding-inline:8px}}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 3.5em}.row .track{grid-column:1/-1;grid-row:2}.two{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preload" href="font/square-peg-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/noto-serif-display-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<header class="band">
-<svg class="sun" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" fill="#fff" opacity=".18"/><circle cx="200" cy="200" r="140" fill="#fff" opacity=".22"/><circle cx="200" cy="200" r="90" fill="#fff" opacity=".35"/></svg>
-<div class="wrap top">
-<div>
-<p class="year">2027</p>
-<h1>Vision board của mình</h1>
-<input id="word" type="text" maxlength="80" placeholder="Câu chủ đề cho năm 2027 (bấm để viết)" aria-label="Câu chủ đề cho năm 2027">
-</div>
-<div class="stats" aria-live="polite">
-<div class="stat"><b id="sTotal">0</b><span>mục tiêu</span></div>
-<div class="stat"><b id="sDoing">0</b><span>đang làm</span></div>
-<div class="stat"><b id="sDone">0</b><span>đã đạt</span></div>
-</div>
-</div>
-<div class="wrap"><div class="bar" aria-hidden="true"><i id="pBar"></i></div></div>
-</header>
 
-<nav class="band tabs" id="tabs" aria-label="Các mục">
-<div class="wrap"><a href="#manifest" aria-current="page">Manifest</a><a href="#muc-tieu">Mục tiêu</a><a href="#nhat-ky">Nhật ký</a><a href="#tien-do">Tiến độ</a></div>
+<main>
+<section class="pane" data-pane="muc-tieu" aria-label="Bảng mục tiêu 2027">
+ <div id="bang"></div>
+</section>
+
+<section class="pane" data-pane="manifest" aria-label="Manifest" hidden>
+ <div id="mani"></div>
+</section>
+
+<section class="pane ban" data-pane="nhat-ky" aria-label="Nhật ký" hidden>
+ <div class="so">
+  <div class="trang giay">
+   <div class="ngay"><h2 class="tay" id="dH"></h2>
+    <div class="lat"><button type="button" id="dPrev" aria-label="Ngày trước">‹</button><label title="Chọn ngày"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16v13.5H4zM4 11h16M8.500 3.500v5M15.500 3.500v5"/></svg><input type="date" id="dPick" aria-label="Chọn ngày"></label><button type="button" id="dNext" aria-label="Ngày sau">›</button></div></div>
+   <textarea id="dT" maxlength="20000" aria-labelledby="dH" placeholder="Hôm nay làm được gì đáng nhớ, vướng ở đâu, mai làm khác đi chỗ nào?" readonly></textarea>
+   <p id="dS" role="status">Viết đến đâu tự lưu đến đó.</p>
+  </div>
+  <div class="trang giay">
+   <label class="dan" id="dA"><span class="khung"></span><span class="tay" id="dAc"></span><input type="file" accept="image/*" id="dF" aria-label="Dán ảnh của ngày này"></label>
+   <button type="button" class="bo lnk" id="dX" hidden>Gỡ ảnh</button>
+   <p class="tay hoi" id="dML">Ngày này thế nào?</p>
+   <div id="dM" class="tay" role="group" aria-labelledby="dML"></div>
+  </div>
+ </div>
+ <div id="cu"><h3 class="tay">Những ngày đã viết</h3><input id="dQ" type="search" placeholder="Tìm trong nhật ký" aria-label="Tìm trong nhật ký" hidden><div id="dL"></div></div>
+</section>
+
+<section class="pane ban" data-pane="tien-do" aria-label="Tiến độ" hidden>
+ <div class="td"><h2 id="tH"></h2><p id="tP"></p><div id="ds"></div></div>
+</section>
+</main>
+
+<footer class="chan"><span id="tt" role="status">Đang mở dữ liệu của bạn…</span><button type="button" class="lnk" id="mo">Sao lưu và khôi phục</button><a class="lnk" href="/" style="display:inline-flex;align-items:center">Tất cả ứng dụng LeverUp</a></footer>
+
+<nav id="the" aria-label="Các mục">
+ <a href="#muc-tieu">Bảng</a><a href="#manifest">Manifest</a><a href="#nhat-ky">Nhật ký</a><a href="#tien-do">Tiến độ</a><button type="button" id="moi" aria-label="Thêm mục tiêu">+</button>
 </nav>
 
-<section class="band pane mani" data-pane="manifest" aria-labelledby="mTitle">
-<div class="wrap">
-<div>
-<h2 id="mTitle">Manifest thực tại</h2>
-<p>Viết như thể điều đó đã là thật, ngay lúc này.<span id="mHint" hidden> Bấm vào một câu để sửa.</span></p>
-</div>
-<div>
-<ul id="mList"></ul>
-<div class="ml new"><span aria-hidden="true">Tôi là</span><textarea id="mNew" rows="1" maxlength="2000" enterkeyhint="done" placeholder="editor có thu nhập 2.000$/tháng" aria-label="Viết tiếp câu: Tôi là"></textarea><button class="btn" id="mAdd" type="button">Thêm</button></div>
-</div>
-</div>
-</section>
+<dialog id="gd" class="giay" aria-labelledby="gH"><form id="gf" novalidate>
+ <div class="anh" id="gA"><img id="gI" alt=""><span class="cap tay" id="gC"></span></div>
+ <div class="nd">
+  <button type="button" class="dong" id="gX" aria-label="Đóng">✕</button>
+  <h2 id="gH">Mục tiêu mới</h2>
+  <label class="f">Mục tiêu<input id="gT" maxlength="120" placeholder="Có 5 khách edit quen" autocomplete="off"></label>
+  <label class="f">Vì sao, và bước đầu tiên là gì<textarea id="gN" maxlength="600"></textarea></label>
+  <div class="hai"><label class="f">Lĩnh vực<select id="gL"></select></label><label class="f">Muốn đạt vào<select id="gM"></select></label></div>
+  <fieldset><legend>Đang ở đâu</legend><div class="ba" id="gS">
+   <label><input type="radio" name="st" value="todo"><span>Chưa bắt đầu</span></label><label><input type="radio" name="st" value="doing"><span>Đang làm</span></label><label><input type="radio" name="st" value="done"><span>Đã đạt</span></label></div></fieldset>
+  <fieldset><legend>Ảnh</legend><div id="gP"></div></fieldset>
+  <p class="loi" id="gE" role="alert"></p>
+  <div class="hang"><button class="btn" id="gO">Lưu mục tiêu</button><button type="button" class="xoa" id="gD">Xoá</button></div>
+ </div>
+</form></dialog>
 
-<section class="band pane" data-pane="muc-tieu" aria-label="Mục tiêu" hidden>
-<div class="wrap">
-<div class="tools">
-<div class="chips" id="chips" role="toolbar" aria-label="Lọc theo lĩnh vực"></div>
-<input id="q" type="search" placeholder="Tìm mục tiêu" aria-label="Tìm mục tiêu">
-<button class="btn" id="add" type="button">+ Thêm mục tiêu</button>
-</div>
-<div id="board"></div>
-<div id="empty" class="empty" hidden>
-<h2>Bảng 2027 còn trống</h2>
-<p>Thêm mục tiêu đầu tiên, kèm một tấm ảnh khiến bạn muốn bắt tay vào làm. Hoặc bấm một gợi ý bên dưới để bắt đầu nhanh, rồi sửa theo ý bạn.</p>
-<button class="btn" id="add2" type="button">+ Thêm mục tiêu</button>
-<div class="ideas" id="ideas"></div>
-</div>
-</div>
-</section>
+<dialog id="sd" class="giay" aria-labelledby="sH">
+ <button type="button" class="dong" id="sX" aria-label="Đóng">✕</button>
+ <h2 id="sH">Sao lưu và khôi phục</h2>
+ <div class="lop"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4 14l6 6L22 6"/></svg><div><b>Trên máy này</b><p id="s1"></p></div></div>
+ <div class="lop"><svg viewBox="0 0 26 26" aria-hidden="true" id="sI"></svg><div><b>Trên mạng, trong kho GitHub riêng tư của bạn</b><p id="s2"></p>
+  <button type="button" class="btn" id="cN" style="margin-top:10px">Sao lưu ngay</button> <button type="button" class="lnk" id="cT">Tắt trên máy này</button></div></div>
+ <div id="cS">
+  <h3>Bật sao lưu lên mạng, làm một lần khoảng 3 phút</h3>
+  <ol><li>Đăng nhập GitHub bằng tài khoản <b>hanurot</b>, <a target="_blank" rel="noopener" href="https://github.com/new?owner=hanurot&name=leverup-data&visibility=private&description=Sao+luu+rieng+tu+cho+leverup.site">mở trang tạo kho</a>. Kiểm tra đang chọn <b>Private</b> rồi bấm <b>Create repository</b>.</li>
+  <li><a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Sao%20luu%20vision%20board&description=Sao%20luu%20leverup.site%2Fvisionboard&target_name=hanurot&expires_in=none&contents=write">Mở trang tạo mã</a>. Ở <b>Repository access</b> chọn <b>Only select repositories</b>, chọn <b>leverup-data</b>, rồi bấm <b>Generate token</b>.</li>
+  <li>Chép đoạn mã bắt đầu bằng <b>github_pat_</b> và dán vào đây.</li></ol>
+  <form id="cF"><label class="f">Mã truy cập<input id="cK" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_"></label><p class="loi" id="cE" role="alert"></p><button class="btn" id="cG">Bật sao lưu</button></form>
+  <p style="font-size:14px">Mã này như chìa khoá, đừng gửi cho ai, kể cả trong khung chat. Trên điện thoại, dán mã một lần nữa là hai máy tự khớp dữ liệu.</p>
+ </div>
+ <h3>Lấy lại một bản cũ</h3>
+ <p>Những gì có trong bản đó sẽ trở về. Những gì bạn thêm sau đó vẫn được giữ.</p>
+ <ul id="bans"></ul>
+ <h3>Giữ một file riêng</h3>
+ <div class="hang" style="margin-top:8px"><button type="button" class="btn phu" id="bk">Tải file sao lưu</button><label class="btn phu" style="position:relative;cursor:pointer">Khôi phục từ file<input id="rs" type="file" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
+ <p class="loi" id="sE" role="status"></p>
+</dialog>
 
-<section class="band pane dia" data-pane="nhat-ky" aria-labelledby="dH" hidden>
-<div class="wrap">
-<div>
-<h2 id="dH">Hôm nay</h2>
-<div class="dn"><button type="button" class="btn ar" id="dPrev" aria-label="Ngày trước">‹</button><input type="date" id="dPick" aria-label="Chọn ngày"><button type="button" class="btn ar" id="dNext" aria-label="Ngày sau">›</button><button type="button" class="btn" id="dNow" hidden>Về hôm nay</button></div>
-<div class="mood" role="group" aria-labelledby="dML"><span id="dML">Ngày này thế nào?</span><div class="chips" id="dM" style="flex:0 1 auto;flex-wrap:wrap;padding:0"></div></div>
-<textarea id="dT" maxlength="20000" aria-labelledby="dH" placeholder="Làm được gì đáng nhớ, vướng ở đâu, mai làm khác đi chỗ nào?" readonly></textarea>
-<p class="small" id="dS" role="status">Viết đến đâu tự lưu đến đó.</p>
-</div>
-<div>
-<h3>Những ngày đã viết</h3>
-<input id="dQ" type="search" placeholder="Tìm trong nhật ký" aria-label="Tìm trong nhật ký" hidden>
-<div id="dL"></div>
-</div>
-</div>
-</section>
-
-<section class="band pane areas" data-pane="tien-do" aria-label="Tiến độ" hidden>
-<div class="wrap">
-<h2>Tiến độ theo lĩnh vực</h2>
-<div class="rows" id="rows"></div>
-<p class="small" style="margin-top:12px">Màu đậm là đã đạt, màu nhạt là đang làm.</p>
-</div>
-</section>
-
-<footer class="band foot">
-<div class="wrap small">
-<p id="mode">Đang tải dữ liệu của bạn…</p>
-<a href="/" style="color:inherit">← Tất cả ứng dụng LeverUp</a> · <button type="button" id="bk" class="lnk">Sao lưu</button> · <label class="lnk" for="rs" style="display:inline;margin:0;font-weight:400">Khôi phục</label><input id="rs" type="file" accept="application/json,.json" hidden>
-</div>
-</footer>
-
-<div id="ov" role="dialog" aria-modal="true" aria-labelledby="fTitle">
-<form id="f" novalidate>
-<h2 id="fTitle">Thêm mục tiêu</h2>
-<label for="fName">Mục tiêu</label>
-<input id="fName" type="text" maxlength="120" required placeholder="Ví dụ: Có 5 khách hàng edit video quen">
-<label for="fNote">Ghi chú, lý do, bước đầu tiên</label>
-<textarea id="fNote" maxlength="600" placeholder="Vì sao mục tiêu này quan trọng với bạn?"></textarea>
-<div class="two">
-<div><label for="fArea">Lĩnh vực</label><select id="fArea"></select></div>
-<div><label for="fMonth">Muốn đạt vào</label><select id="fMonth"></select></div>
-</div>
-<label for="fStatus">Trạng thái</label>
-<select id="fStatus"><option value="todo">Chưa bắt đầu</option><option value="doing">Đang làm</option><option value="done">Đã đạt</option></select>
-<label for="fImg">Ảnh (tuỳ chọn)</label>
-<input id="fImg" type="file" accept="image/*">
-<div class="pv" id="pv"><img id="pvImg" alt="Ảnh đã chọn"></div>
-<button type="button" class="btn ghost" id="fNoImg" hidden style="margin-top:8px">Bỏ ảnh</button>
-<p class="small" id="fMsg" aria-live="polite"></p>
-<div class="acts">
-<button type="button" class="btn danger" id="fDel" hidden>Xoá</button>
-<div><button type="button" class="btn ghost" id="fCancel">Huỷ</button><button type="submit" class="btn" id="fSave">Lưu</button></div>
-</div>
-</form>
-</div>
-
-<div id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">Hoàn tác</button></div>
-
-<script>
-{
-const AREAS=[
-{id:"career",name:"Sự nghiệp",c:"#ff3d6e"},
-{id:"money",name:"Tài chính",c:"#e08a00"},
-{id:"health",name:"Sức khoẻ",c:"#17a673"},
-{id:"learn",name:"Học tập",c:"#2f6bff"},
-{id:"people",name:"Gia đình và bạn bè",c:"#d4489b"},
-{id:"self",name:"Bản thân",c:"#7a4dff"},
-{id:"travel",name:"Trải nghiệm",c:"#0aa3b8"}];
-const IDEAS=[
-{t:"Có khách hàng edit video đầu tiên",a:"career"},
-{t:"Edit thành thạo video bất động sản speed ramp",a:"career"},
-{t:"Tăng cân, ăn đủ 6 bữa mỗi ngày",a:"health"},
-{t:"Chạy bộ đều mỗi chiều",a:"health"},
-{t:"Nói tiếng Anh tự tin khi gặp khách",a:"learn"},
-{t:"Chuyển vào Sài Gòn hoặc ra Hà Nội làm việc",a:"travel"}];
-const MONTHS=["","Tháng 1","Tháng 2","Tháng 3","Tháng 4","Tháng 5","Tháng 6","Tháng 7","Tháng 8","Tháng 9","Tháng 10","Tháng 11","Tháng 12"];
-const STL={todo:"Chưa bắt đầu",doing:"Đang làm",done:"Đã đạt"};
-const $=i=>document.getElementById(i);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const area=id=>AREAS.find(a=>a.id===id)||AREAS[5];
-const LS="vb2027";
-let items=[],word="",filter="all",editing=null,pendingImg=undefined,undo=null;
-let mode="loading",mani=[];
-
-function imgSrc(it){if(it.img)return "/_blob/"+encodeURIComponent(it.img);if(it.imgData&&/^data:image\//.test(it.imgData))return it.imgData;return ""}
-
-function render(){
- const q=$("q").value.trim().toLowerCase();
- const list=items.filter(it=>(filter==="all"||it.area===filter)&&(!q||(it.title+" "+(it.note||"")).toLowerCase().includes(q)))
-  .sort((a,b)=>(a.status==="done")-(b.status==="done")||(a.month||13)-(b.month||13)||(a.created||0)-(b.created||0));
- $("board").innerHTML=list.map(it=>{const a=area(it.area),src=imgSrc(it);
-  return `<div class="card ${it.status==='done'?'done':it.status==='doing'?'doing':''}" role="button" tabindex="0" data-id="${esc(it.id)}" aria-label="Sửa: ${esc(it.title)}">
-  ${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<div class="fill" style="background:linear-gradient(135deg,${a.c},${a.c}cc)">${esc(a.name)}</div>`}
-  <button class="tick" type="button" data-tick="${esc(it.id)}" aria-label="${it.status==='done'?'Bỏ đánh dấu đã đạt':'Đánh dấu đã đạt'}">✓</button>
-  <div class="body"><h3>${esc(it.title)}</h3>${it.note?`<p>${esc(it.note)}</p>`:""}
-  <div class="meta"><span class="tag" style="background:${a.c}">${esc(a.name)}</span>${it.month?`<span class="st" style="background:var(--soft);color:var(--mute)">${esc(MONTHS[it.month])}</span>`:""}<span class="st">${esc(STL[it.status]||STL.todo)}</span></div></div></div>`}).join("");
- $("empty").hidden=items.length>0||mode==="loading";
- if(items.length&&!list.length)$("board").innerHTML=`<p class="small">Không có mục tiêu nào khớp bộ lọc.</p>`;
- const done=items.filter(i=>i.status==="done").length,doing=items.filter(i=>i.status==="doing").length;
- $("sTotal").textContent=items.length;$("sDoing").textContent=doing;$("sDone").textContent=done;
- $("pBar").style.width=(items.length?done/items.length*100:0)+"%";
- $("chips").innerHTML=[{id:"all",name:"Tất cả",c:""},...AREAS].map(a=>{const n=a.id==="all"?items.length:items.filter(i=>i.area===a.id).length;
-  return `<button class="chip" type="button" data-f="${a.id}" aria-pressed="${filter===a.id}">${a.c?`<span class="dot" style="background:${a.c}"></span>`:""}${esc(a.name)} ${n}</button>`}).join("");
- $("rows").innerHTML=AREAS.map(a=>{const all=items.filter(i=>i.area===a.id),d=all.filter(i=>i.status==="done").length,g=all.filter(i=>i.status==="doing").length,n=all.length||1;
-  return `<div class="row"><span>${esc(a.name)}</span><div class="track" aria-hidden="true"><i style="width:${d/n*100}%;background:${a.c}"></i><i style="width:${g/n*100}%;background:${a.c};opacity:.4"></i></div><b>${d}/${all.length}</b></div>`}).join("");
- if(document.activeElement!==$("word"))$("word").value=word;
-}
-
-/* ---------- storage ---------- */
-const IDB=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("leverup-vb2027",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
-let idb=null;
-async function kvPut(key,ls,data){
- try{if(!idb)idb=await IDB();await new Promise((res,rej)=>{const t=idb.transaction("kv","readwrite");t.objectStore("kv").put(data,key);t.oncomplete=res;t.onerror=()=>rej(t.error)});return true}
- catch(e){try{localStorage.setItem(ls,JSON.stringify(data));return true}catch(e2){toast("Máy đã hết chỗ lưu. Thử bỏ bớt ảnh nhé.");return false}}}
-const persist=()=>kvPut("board",LS,{items,word});
-/* manifest nằm ở ô nhớ riêng, không đụng tới dữ liệu mục tiêu */
-const persistMani=()=>kvPut("manifest",LS+"-manifest",mani);
-async function restoreMani(){
- try{if(!idb)idb=await IDB();const d=await new Promise((res,rej)=>{const r=idb.transaction("kv").objectStore("kv").get("manifest");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(Array.isArray(d)){mani=d;return}}catch(e){}
- try{const d=JSON.parse(localStorage.getItem(LS+"-manifest")||"[]");mani=Array.isArray(d)?d:[]}catch(e){mani=[]}}
-async function restore(){
- try{idb=await IDB();const d=await new Promise((res,rej)=>{const r=idb.transaction("kv").objectStore("kv").get("board");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(d){items=d.items||[];word=d.word||"";return}}catch(e){}
- try{const d=JSON.parse(localStorage.getItem(LS)||"{}");items=Array.isArray(d.items)?d.items:[];word=d.word||""}catch(e){items=[]}}
-async function saveItem(it){const i=items.findIndex(x=>x.id===it.id);if(i<0)items.push(it);else items[i]=it;render();await persist()}
-async function removeItem(id){items=items.filter(x=>x.id!==id);render();await persist()}
-let wordT;
-function saveWord(){clearTimeout(wordT);wordT=setTimeout(()=>{const v=$("word").value.trim();if(v===word)return;word=v;persist()},700)}
-async function boot(){await restore();await restoreMani();await restoreDiary();mode="local";renderMani();$("dT").readOnly=false;openDay(today());
- $("mode").textContent="Manifest, mục tiêu và nhật ký lưu ngay trên trình duyệt của máy này. Máy khác sẽ không thấy, nên thỉnh thoảng bấm Sao lưu để giữ một bản.";render();
- try{navigator.storage?.persist?.()}catch(e){}}
-$("bk").onclick=()=>{const b=new Blob([JSON.stringify({app:"vision2027",items,word,manifest:mani,diary})],{type:"application/json"});const a=document.createElement("a");
- const d=new Date();a.href=URL.createObjectURL(b);a.download="vision-board-2027-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$("rs").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;
- try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;
-  await flushDiary();const prev={items,word,mani,diary};items=d.items.filter(x=>x&&x.id&&x.title).map(x=>({...x,img:undefined}));word=String(d.word||"");
-  const hasM=Array.isArray(d.manifest);if(hasM)mani=d.manifest.filter(x=>x&&x.id&&x.text).map(x=>({id:String(x.id),text:String(x.text)}));
-  /* nhật ký: chỉ thêm vào, ngày trùng thì giữ bản viết sau */
-  const inD=Object.entries(d.diary&&typeof d.diary==="object"?d.diary:{}).map(([k,v])=>[k,cleanDay(v)]).filter(([k,v])=>isDay(k)&&v),next={...diary};
-  for(const [k,v] of inD)if(!next[k]||v.u>next[k].u)next[k]=v;
-  render();renderMani();await persist();if(hasM)await persistMani();if(inD.length)await swapDiary(next);
-  toast("Đã khôi phục "+[items.length+" mục tiêu",hasM&&mani.length+" câu manifest",inD.length&&inD.length+" ngày nhật ký"].filter(Boolean).join(", ")+".",async()=>{items=prev.items;word=prev.word;mani=prev.mani;render();renderMani();await persist();await persistMani();await swapDiary(prev.diary)})}
- catch(err){toast("File này không phải bản sao lưu của bảng.")}e.target.value=""});
-
-/* ---------- manifest ---------- */
-const cleanM=s=>s.normalize("NFC").replace(/\s+/g," ").trim().replace(/^[-–•*]+\s*/,"").replace(/^t[ôo]i\s+l[àa](?=[\s:.…]|$)[\s:.…]*/iu,"");
-const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
-const isEnter=e=>e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229;
-function maniRow(m){const li=document.createElement("li");li.className="ml";li.dataset.id=m.id;
- li.innerHTML=`<span aria-hidden="true">Tôi là</span><button type="button" class="tx" aria-label="Sửa câu: Tôi là ${esc(m.text)}">${esc(m.text)}</button><button type="button" class="ic" aria-label="Xoá câu: Tôi là ${esc(m.text)}">✕</button>`;
- li.querySelector(".tx").onclick=()=>editMani(li,m);
- li.querySelector(".ic").onclick=()=>delMani(m);
- return li}
-function renderMani(){$("mList").replaceChildren(...mani.map(maniRow));$("mHint").hidden=!mani.length}
-function editMani(li,m){const t=document.createElement("textarea");t.rows=1;t.maxLength=2000;t.enterKeyHint="done";t.value=m.text;t.setAttribute("aria-label","Sửa câu: Tôi là");
- const ok=document.createElement("button");ok.type="button";ok.className="ic";ok.textContent="✓";ok.setAttribute("aria-label","Lưu câu này");
- let over=false;
- const end=async save=>{if(over)return;over=true;const v=cleanM(t.value),chg=save&&v&&v!==m.text;if(chg)m.text=v;li.replaceWith(maniRow(m));if(chg)await persistMani()};
- ok.onpointerdown=e=>e.preventDefault();ok.onclick=()=>end(true);
- t.oninput=()=>grow(t);t.onblur=()=>end(true);
- t.onkeydown=e=>{if(isEnter(e)){e.preventDefault();end(true)}else if(e.key==="Escape")end(false)};
- li.children[1].replaceWith(t);li.children[2].replaceWith(ok);grow(t);t.focus();t.setSelectionRange(t.value.length,t.value.length)}
-async function delMani(m){const i=mani.indexOf(m);if(i<0)return;mani=mani.filter(x=>x!==m);renderMani();
- toast("Đã xoá một câu manifest.",async()=>{mani=[...mani.slice(0,i),m,...mani.slice(i)];renderMani();await persistMani()});await persistMani()}
-async function addMani(){if(mode==="loading")return;const t=$("mNew"),ls=t.value.split(/\n+/).map(cleanM).filter(Boolean);t.focus();if(!ls.length)return;
- mani=[...mani,...ls.map((text,i)=>({id:"m"+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),text}))];t.value="";grow(t);renderMani();await persistMani()}
-$("mAdd").onclick=addMani;
-$("mNew").addEventListener("input",e=>grow(e.target));
-const fit=()=>{if($("mNew").offsetParent)grow($("mNew"))};addEventListener("resize",fit);document.fonts?.ready.then(fit);
-$("mNew").addEventListener("keydown",e=>{if(isEnter(e)){e.preventDefault();addMani()}});
-
-/* ---------- nhật ký ---------- */
-const MOODS=["Mệt","Bình thường","Ổn","Rất tốt"],DOW=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
-const p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),today=()=>ymd(new Date());
-const toDate=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)},addDay=(k,n)=>{const d=toDate(k);d.setDate(d.getDate()+n);return ymd(d)};
-const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&ymd(toDate(k))===k;
-const cleanDay=v=>{if(!v||typeof v!=="object")return null;const t=String(v.t||"").slice(0,20000),m=[0,1,2,3].includes(v.m)?v.m:null;return t.trim()||m!==null?{t,m,u:+v.u||0}:null};
-const DK="diary:",DLS=LS+"-diary:";
-let diary={},day=today(),lastToday=day,dTm=null;
-async function restoreDiary(){const out={},take=(k,v)=>{v=cleanDay(v);if(v&&isDay(k)&&(!out[k]||v.u>=out[k].u))out[k]=v};
- try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(DLS))take(k.slice(DLS.length),JSON.parse(localStorage.getItem(k)))}}catch(e){}
- try{if(!idb)idb=await IDB();await new Promise((res,rej)=>{const r=idb.transaction("kv").objectStore("kv").openCursor(IDBKeyRange.bound(DK,DK+"\uffff"));r.onsuccess=()=>{const c=r.result;if(!c)return res();take(c.key.slice(DK.length),c.value);c.continue()};r.onerror=()=>rej(r.error)})}catch(e){}
- diary=out}
-async function saveDay(k){if(diary[k])return kvPut(DK+k,DLS+k,diary[k]);
- try{localStorage.removeItem(DLS+k)}catch(e){}
- try{await new Promise((res,rej)=>{const t=idb.transaction("kv","readwrite");t.objectStore("kv").delete(DK+k);t.oncomplete=res;t.onerror=()=>rej(t.error)});return true}catch(e){return !idb}}
-async function swapDiary(next){const ks=new Set([...Object.keys(diary),...Object.keys(next)]),old=diary;diary=next;openDay(day);for(const k of ks)if(old[k]!==next[k])await saveDay(k)}
-async function flushDiary(){if(dTm===null)return;clearTimeout(dTm);dTm=null;const k=day,ok=await saveDay(k);if(k===day&&dTm===null){const n=new Date();$("dS").textContent=ok?"Đã lưu lúc "+p2(n.getHours())+":"+p2(n.getMinutes())+".":"Chưa lưu được. Hãy chép lại phần vừa viết."}}
-function setEntry(part){const e={t:"",m:null,...diary[day],...part,u:Date.now()};if(e.t.trim()||e.m!==null)diary[day]=e;else delete diary[day];
- $("dS").textContent="Đang lưu…";clearTimeout(dTm);dTm=setTimeout(flushDiary,400)}
-const full=k=>{const d=toDate(k);return DOW[d.getDay()].replace(" ","\u00a0")+", "+d.getDate()+"\u00a0tháng\u00a0"+(d.getMonth()+1)+(d.getFullYear()===new Date().getFullYear()?"":", "+d.getFullYear())};
-function moods(){$("dM").innerHTML=MOODS.map((m,i)=>`<button type="button" class="chip" data-m="${i}" aria-pressed="${diary[day]?.m===i}">${m}</button>`).join("")}
-function openDay(k){flushDiary();const T=today();day=k>T?T:k;lastToday=T;
- $("dH").textContent=(day===T?"Hôm nay, ":day===addDay(T,-1)?"Hôm qua, ":"")+(day>=addDay(T,-1)?full(day).replace(/^./,c=>c.toLowerCase()):full(day));
- $("dPick").value=day;$("dPick").max=T;$("dNext").disabled=day===T;$("dNow").hidden=day===T;
- const v=diary[day]?.t||"";if($("dT").value!==v)$("dT").value=v;fitDiary();$("dS").textContent="Viết đến đâu tự lưu đến đó.";moods();listDiary()}
-function fitDiary(){if($("dT").offsetParent)grow($("dT"))}
-function listDiary(){const all=Object.keys(diary).filter(k=>k!==day).sort().reverse(),q=$("dQ").value.trim().toLowerCase();
- $("dQ").hidden=all.length<5&&!q;const ks=q?all.filter(k=>(diary[k].t+" "+full(k).replace(/\u00a0/g," ")).toLowerCase().includes(q)):all;
- $("dL").innerHTML=ks.map(k=>{const e=diary[k],d=toDate(k);return `<button type="button" class="en" data-day="${k}"><span class="d"><b>${d.getDate()}</b><span>Th ${d.getMonth()+1}${d.getFullYear()===new Date().getFullYear()?"":"/"+d.getFullYear()}</span></span><span><span class="h">${DOW[d.getDay()]}${e.m!==null?" · "+MOODS[e.m]:""}</span>${e.t.trim()?`<span class="t">${esc(e.t.trim())}</span>`:""}</span></button>`}).join("")
-  ||`<p class="small" style="font-size:15px">${q?"Không có ngày nào khớp.":"Trang viết của những ngày khác sẽ nằm ở đây để bạn đọc lại."}</p>`}
-$("dT").addEventListener("input",e=>{grow(e.target);setEntry({t:e.target.value})});
-$("dT").addEventListener("blur",flushDiary);
-$("dM").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b||mode==="loading")return;const m=+b.dataset.m;setEntry({m:diary[day]?.m===m?null:m});moods();$("dM").children[m].focus()});
-$("dPrev").onclick=()=>openDay(addDay(day,-1));$("dNext").onclick=()=>openDay(addDay(day,1));$("dNow").onclick=()=>openDay(today());
-$("dPick").addEventListener("change",e=>openDay(isDay(e.target.value)?e.target.value:day));
-$("dQ").addEventListener("input",listDiary);
-$("dL").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b){openDay(b.dataset.day);toPane()}});
-document.addEventListener("visibilitychange",async()=>{if(mode==="loading")return;if(document.hidden){flushDiary();return}
- if(dTm!==null)return;const keep=diary;await restoreDiary();if(dTm!==null){diary={...diary,[day]:keep[day]};return}openDay(day===lastToday?today():day)});
-addEventListener("pagehide",flushDiary);
-
-/* ---------- chuyển mục ---------- */
-const PANES=[...document.querySelectorAll("[data-pane]")];
-function toPane(){const y=$("tabs").previousElementSibling.offsetHeight;if(scrollY>y)scrollTo(0,y)}
-function showPane(){const h=location.hash.slice(1),cur=PANES.some(p=>p.dataset.pane===h)?h:"manifest";
- PANES.forEach(p=>{p.hidden=p.dataset.pane!==cur});
- $("tabs").querySelectorAll("a").forEach(a=>{if(a.hash==="#"+cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- if(cur==="manifest")fit();if(cur==="nhat-ky")fitDiary();toPane()}
-addEventListener("hashchange",showPane);addEventListener("resize",fitDiary);
-
-/* ---------- form ---------- */
-$("fArea").innerHTML=AREAS.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
-$("fMonth").innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${i?m+" 2027":"Cả năm"}</option>`).join("");
-
-function showPv(src){$("pv").style.display=src?"block":"none";$("fNoImg").hidden=!src;if(src)$("pvImg").src=src;else $("pvImg").removeAttribute("src")}
-function openForm(it,preset){
- editing=it||null;pendingImg=undefined;$("fMsg").textContent="";$("fImg").value="";
- $("fTitle").textContent=it?"Sửa mục tiêu":"Thêm mục tiêu";
- $("fName").value=it?.title||preset?.t||"";$("fNote").value=it?.note||"";
- $("fArea").value=it?.area||preset?.a||(filter!=="all"?filter:"career");
- $("fMonth").value=String(it?.month||0);$("fStatus").value=it?.status||"todo";
- $("fDel").hidden=!it;showPv(it?imgSrc(it):"");
- $("ov").classList.add("on");setTimeout(()=>$("fName").focus(),30);
-}
-function closeForm(){$("ov").classList.remove("on");editing=null;pendingImg=undefined}
-
-function shrink(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
- im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
-  cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);cv.toBlob(b=>b?res({blob:b,data:cv.toDataURL("image/jpeg",q)}):rej(),"image/jpeg",q)};
- im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url})}
-
-$("fImg").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;
- try{const r=await shrink(f,1000,.8);pendingImg=r;showPv(r.data);$("fMsg").textContent=""}
- catch(err){$("fMsg").textContent="Không đọc được ảnh này, thử ảnh khác nhé."}});
-$("fNoImg").onclick=()=>{pendingImg=null;$("fImg").value="";showPv("")};
-
-$("f").addEventListener("submit",async e=>{e.preventDefault();
- const title=$("fName").value.trim();if(!title){$("fMsg").textContent="Bạn chưa viết mục tiêu.";$("fName").focus();return}
- const wasEdit=!!editing;const base=editing?{...editing}:{id:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()};
- const it={...base,title,note:$("fNote").value.trim(),area:$("fArea").value,month:+$("fMonth").value,status:$("fStatus").value,updated:Date.now()};
- $("fSave").disabled=true;$("fMsg").textContent="Đang lưu…";
- try{
-  if(pendingImg===null){delete it.img;delete it.imgData}
-  else if(pendingImg){
-   it.imgData=pendingImg.data;delete it.img;
-  }
-  await saveItem(it);closeForm();toast(wasEdit?"Đã lưu thay đổi.":"Đã thêm vào bảng.",null);
- }catch(err){$("fMsg").textContent="Chưa lưu được. Thử lại sau giây lát."}
- finally{$("fSave").disabled=false}
-});
-$("fCancel").onclick=closeForm;
-$("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeForm()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeForm()});
-$("fDel").onclick=async()=>{const it=editing;if(!it)return;closeForm();
- try{await removeItem(it.id);toast("Đã xoá “"+it.title+"”.",async()=>{await saveItem(it)})}catch(e){toast("Chưa xoá được.")}};
-
-/* ---------- toast ---------- */
-let tT;
-function toast(msg,fn){$("tMsg").textContent=msg;undo=fn||null;$("tUndo").hidden=!fn;$("toast").classList.add("on");clearTimeout(tT);tT=setTimeout(()=>{$("toast").classList.remove("on");undo=null},fn?7000:2500)}
-$("tUndo").onclick=async()=>{const fn=undo;undo=null;$("toast").classList.remove("on");if(fn){try{await fn()}catch(e){toast("Chưa hoàn tác được.")}}};
-
-/* ---------- events ---------- */
-$("board").addEventListener("click",async e=>{
- const t=e.target.closest("[data-tick]");
- if(t){e.stopPropagation();const it=items.find(x=>x.id===t.dataset.tick);if(!it)return;const prev=it.status;
-  const nx={...it,status:prev==="done"?"doing":"done",updated:Date.now()};
-  try{await saveItem(nx);if(nx.status==="done")toast("Chúc mừng, đã đạt “"+it.title+"”!",async()=>{await saveItem({...it,status:prev})})}catch(err){toast("Chưa lưu được.")}
-  return}
- const c=e.target.closest(".card");if(c){const it=items.find(x=>x.id===c.dataset.id);if(it)openForm(it)}});
-$("board").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){e.preventDefault();const it=items.find(x=>x.id===e.target.dataset.id);if(it)openForm(it)}});
-$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filter=b.dataset.f;render()}});
-$("q").addEventListener("input",render);
-$("add").onclick=()=>openForm();$("add2").onclick=()=>openForm();
-$("word").addEventListener("input",saveWord);
-$("ideas").innerHTML=IDEAS.map((x,i)=>`<button class="chip" type="button" data-i="${i}"><span class="dot" style="background:${area(x.a).c}"></span>${esc(x.t)}</button>`).join("");
-$("ideas").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)openForm(null,IDEAS[+b.dataset.i])});
-
-showPane();
-render();
-boot();
-}
-</script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<div id="toast" role="status"><span id="tM"></span><button type="button" id="tU">Hoàn tác</button></div>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

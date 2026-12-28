@@ -17,6 +17,16 @@ Mọi chữ và danh sách video nằm trong `hanuredit-portfolio/data.js`. Mở
 - Ảnh bìa của video: `hanuredit-portfolio/img/TÊN.jpg`.
 - Trong `data.js`, `"f"` là TÊN của file, `"name"` là tên hiện trên web.
 
+## Vision board (mục tiêu, manifest, nhật ký)
+
+Trang https://leverup.site/visionboard/. Kho này chỉ chứa giao diện, không chứa nội dung bạn viết. Nội dung nằm ở ba nơi:
+
+- Trên máy đang dùng: tự lưu, kèm nhiều bản chụp cũ.
+- Trong kho GitHub riêng tư `leverup-data`, sau khi bật ở "Sao lưu và khôi phục" cuối trang. Mỗi lần sao lưu là một commit nên bản cũ nào cũng lấy lại được.
+- File `.json` tự tải về từ cùng chỗ đó.
+
+Mất máy hoặc xóa trình duyệt: mở trang trên máy mới, vào "Sao lưu và khôi phục", dán mã truy cập là dữ liệu về lại. Mất mã thì tạo mã khác cho kho `leverup-data`.
+
 ## Cần nhớ
 
 Tên miền leverup.site mua ở Hostinger, hết hạn ngày 29/11/2027. Phải gia hạn trước ngày đó.
