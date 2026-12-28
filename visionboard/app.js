@@ -1,6 +1,6 @@
-import * as St from './store.js?v=6';
-import * as Cloud from './cloud.js?v=6';
-import {PHOTOS,HERO,src} from './photos.js?v=6';
+import * as St from './store.js?v=7';
+import * as Cloud from './cloud.js?v=7';
+import {PHOTOS,HERO,src} from './photos.js?v=7';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DOW=['chủ nhật','thứ Hai','thứ Ba','thứ Tư','thứ Năm','thứ Sáu','thứ Bảy'],MOODS=['Mệt','Bình thường','Ổn','Rất tốt'],STT={todo:'Chưa bắt đầu',doing:'Đang làm',done:'Đã đạt'};
 const pad=n=>String(n).padStart(2,'0'),today=()=>St.ymd(new Date()),addDay=(k,n)=>{const d=St.toDate(k);d.setDate(d.getDate()+n);return St.ymd(d)};
@@ -37,16 +37,17 @@ function shrink(file,max=1100,q=.82){return new Promise((ok,no)=>{const u=URL.cr
 const goals=()=>Object.entries(S.goals).map(([id,g])=>({id,...g})).sort((a,b)=>a.c-b.c||(a.id<b.id?-1:1));
 let laid='';
 function board(){const W=$('bang').clientWidth;if(!W)return;
- const C=W<600?4:W<1000?6:W<1560?8:10,cw=W/C,rh=Math.round(cw*(C===4?1.02:.94)),vh=innerHeight,G=goals();
+ const C=W<600?4:W<1000?6:W<1560?8:10,cw=W/C,rh=Math.round(cw*(C===4?1.02:.94)),rows=Math.ceil(innerHeight/rh),G=goals();
  const F=Object.entries(S.photos).map(([id,f])=>({id,...f})).sort((a,b)=>a.c-b.c||(a.id<b.id?-1:1)),heroPic=S.hero.pic||'u:'+HERO;
- const key=text([W,vh,G,F,heroPic,ready]);if(key===laid)return;laid=key;
+ const key=text([W,C===4?0:rows,G,F,heroPic,ready]);if(key===laid)return;laid=key;
  const used=new Set,cell=(x,y)=>x+','+y,free=(x,y,w,h)=>{if(x+w>C)return false;for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(used.has(cell(x+i,y+j)))return false;return true};
  const take=(x,y,w,h)=>{for(let i=0;i<w;i++)for(let j=0;j<h;j++)used.add(cell(x+i,y+j))},T=[];
- const tw=4,th=3,tx=Math.floor((C-tw)/2),ty=C===4?2:1;take(tx,ty,tw,th);
+ /* khung 2027 cao đủ chứa chữ và các nút, máy nhỏ thì thêm một hàng */
+ const tw=4,th=Math.max(3,Math.ceil((206+(G.length||!ready?0:50)+(S.hero.pic&&4*cw<430?52:0))/rh)),tx=Math.floor((C-tw)/2),ty=C===4?2:1;take(tx,ty,tw,th);
  const want=C===4?[[2,2],[2,2],[2,3],[2,3],[4,3],[2,2]]:[[2,2],[2,3],[2,2],[2,3],[3,2]];let H=ty+th;
  [...G.map(g=>({g})),...F.map(f=>({f}))].forEach((it,i)=>{for(const[w,h]of[want[i%want.length],[2,2]]){let hit=null;for(let y=0;y<200&&!hit;y++)for(let x=0;x<=C-w;x++)if(free(x,y,w,h)){hit=[x,y];break}
    const[x,y]=hit;if(y>H&&w!==2)continue;take(x,y,w,h);T.push({...it,x,y,w,h});H=Math.max(H,y+h);break}});
- H=Math.max(H,Math.ceil(vh/rh),C===4?11:5);
+ H=Math.max(H,rows,C===4?11:5);
  const own=new Set(G.map(g=>g.pic)),pool=PHOTOS.filter(p=>!own.has('u:'+p.id)),fit=C===4?[[2,2],[2,3],[2,1],[1,2],[1,1]]:[[2,2],[2,3],[1,2],[2,2],[2,1],[1,1]];let n=0;
  /* mục tiêu không có ảnh riêng: mượn ảnh cùng lĩnh vực, chữ nằm trên giấy note */
  const borrow=a=>{let i=pool.findIndex(p=>p.a===a);if(i<0)i=0;return pool.length?pool.splice(i,1)[0]:PHOTOS[n++%PHOTOS.length]};
