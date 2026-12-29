@@ -1,6 +1,6 @@
-import * as St from './store.js?v=8';
-import * as Cloud from './cloud.js?v=8';
-import {PHOTOS,HERO,src} from './photos.js?v=8';
+import * as St from './store.js?v=9';
+import * as Cloud from './cloud.js?v=9';
+import {PHOTOS,HERO,src} from './photos.js?v=9';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DOW=['chủ nhật','thứ Hai','thứ Ba','thứ Tư','thứ Năm','thứ Sáu','thứ Bảy'],MOODS=['Mệt','Bình thường','Ổn','Rất tốt'],STT={todo:'Chưa bắt đầu',doing:'Đang làm',done:'Đã đạt'};
 const pad=n=>String(n).padStart(2,'0'),today=()=>St.ymd(new Date()),addDay=(k,n)=>{const d=St.toDate(k);d.setDate(d.getDate()+n);return St.ymd(d)};
@@ -60,7 +60,7 @@ function board(){const W=$('bang').clientWidth;if(!W)return;
  $('bang').style.gridTemplateColumns=`repeat(${C},minmax(0,1fr))`;$('bang').style.gridAutoRows=rh+'px';
  const hero=`<div class="o anh" id="ten" data-t="b" style="${at({x:tx,y:ty,w:tw,h:th})}">${img(heroPic,1280)}<h1>2027</h1><input id="word" maxlength="80" aria-label="Câu chủ đề của năm 2027" placeholder="Viết câu chủ đề của năm" autocomplete="off">${G.length||M.length||!ready?'':'<p>Bấm vào tấm ảnh nào là viết lời manifest lên tấm đó.</p>'}<div class="nut"><label>Tải ảnh lên bảng<input type="file" accept="image/*" multiple id="bF"></label><label>Đổi ảnh nền<input type="file" accept="image/*" id="hF"></label>${S.hero.pic?'<button type="button" id="hX">Về ảnh Sài Gòn</button>':''}</div></div>`;
  let done=false,h='';for(const t of T){if(!done&&(t.y>ty||(t.y===ty&&t.x>tx))){h+=hero;done=true}
-  if(t.g){const g=t.g,p=g.pic||'u:'+t.p.id,sub=[g.month?'Tháng '+g.month:'',g.status==='todo'?'':STT[g.status].toLowerCase()].filter(Boolean).join(', ');
+  if(t.g){const g=t.g,p=g.pic||'u:'+t.p.id,sub=[g.month?St.HAN[g.month]:'',g.status==='todo'?'':STT[g.status].toLowerCase()].filter(Boolean).join(', ');
    h+=`<button type="button" class="o anh" data-g="${esc(g.id)}" data-t="${toneOf(p)}" data-s="${g.status}" style="${at(t)}" aria-label="${esc(g.title)}, ${STT[g.status].toLowerCase()}">${img(p,px(t))}${g.pic?`<span class="cap tay">${esc(g.title)}${sub?`<small>${sub}</small>`:''}</span>`:`<span class="note giay bang tay" style="--r:${tilt(g.id).toFixed(1)}deg">${esc(g.title)}${sub?`<small>${sub}</small>`:''}</span>`}</button>`}
   else if(t.m){const m=t.m,p=picOf(m),w=loi(m).trim(),b=m.more.trim();
    h+=`<button type="button" class="o anh" data-m="${esc(m.id)}" data-t="${toneOf(p)}" data-s="${m.pic.startsWith('h:')?'done':'doing'}" style="${at(t)}" aria-label="${esc(w||b||'Ảnh của bạn, bấm để viết lên')}">${img(p,px(t))}${w||b?`<span class="cap tay"><span class="cat">${esc(w||b)}</span></span>`:'<span class="them tay cho">Viết lên ảnh</span>'}</button>`}
@@ -79,21 +79,66 @@ const text=St.text;
 $('bang').addEventListener('click',e=>{const b=e.target.closest('[data-g],[data-p],[data-m]');if(!b||!ready)return;if(b.dataset.g)openGoal(b.dataset.g);else openTam(b.dataset.m||null,b.dataset.p&&'u:'+b.dataset.p)});
 
 /* ---------- mục tiêu ---------- */
-let cur=null,pic='';
+let cur=null,pic='',cho=0;
 $('gL').innerHTML=St.AREAS.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
-$('gM').innerHTML=['Cả năm',...Array.from({length:12},(_,i)=>'Tháng '+(i+1))].map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+$('gM').innerHTML=St.HAN.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
 const stNow=()=>document.querySelector('[name=st]:checked')?.value||'todo';
 function view(){const show=pic||'u:'+(PHOTOS.find(p=>p.a===$('gL').value)||PHOTOS[0]).id,A=$('gA');A.dataset.t=toneOf(show);A.dataset.s=stNow();$('gC').textContent=$('gT').value||'';
  if($('gI').dataset.p!==show){$('gI').dataset.p=show;$('gI').style.visibility='';if(show.startsWith('u:'))$('gI').src=src(show.slice(2),960);else St.getImg(show.slice(2)).then(d=>{if($('gI').dataset.p===show)$('gI').src=d})}}
 const strip=()=>picker($('gP'),{area:()=>$('gL').value,get:()=>pic,set:p=>{pic=p;view()},err:t=>{$('gE').textContent=t}});
 function openGoal(id,pre={}){cur=id;const g=id?S.goals[id]:null;pic=g?g.pic:pre.pic||'';$('gH').textContent=g?'Mục tiêu của bạn':'Mục tiêu mới';$('gT').value=g?.title||'';$('gN').value=g?.note||'';$('gL').value=g?.area||pre.area||'career';$('gM').value=g?.month||0;
+ const O=St.chain(S).filter(x=>x.id!==id),ngan=t=>t.length>42?t.slice(0,40).trim()+'…':t;$('gVo').hidden=!O.length;
+ $('gV').innerHTML=[...O,null].map((x,i)=>`<option value="${i}">${!x?'Lớn nhất, là đích cuối cùng':!i?'Nhỏ nhất, làm trước tiên':'Sau “'+esc(ngan(O[i-1].title))+'”'}</option>`).reverse().join('');cho=g?St.chain(S).findIndex(x=>x.id===id):pre.at??Math.max(0,O.length-1);$('gV').value=cho;
  document.querySelector(`[name=st][value=${g?.status||'todo'}]`).checked=true;$('gD').hidden=!g;$('gE').textContent='';strip();view();$('gd').showModal();$('gd').scrollTop=0;if(!g&&matchMedia('(hover:hover)').matches)$('gT').focus();else $('gX').focus()}
 $('gS').addEventListener('change',view);$('gT').addEventListener('input',view);$('gL').addEventListener('change',()=>{strip();view()});$('gX').onclick=()=>$('gd').close();
 $('gf').addEventListener('submit',async e=>{e.preventDefault();const title=$('gT').value.trim();if(!title){$('gE').textContent='Bạn chưa viết mục tiêu.';$('gT').focus();return}
- const old=cur&&S.goals[cur],st=stNow(),v={title,note:$('gN').value.trim(),area:$('gL').value,month:+$('gM').value,status:st,pic,c:old?.c||Date.now()};$('gd').close();
- await edit((n,t)=>{const id=cur||uid('g');n.goals[id]={...v,u:t};delete n.del['g:'+id];});if(st==='done'&&old?.status!=='done')toast('Đã đạt “'+title+'”. Tấm ảnh đã sáng màu thật.')});
+ const old=cur&&S.goals[cur],st=stNow(),v={title,note:$('gN').value.trim(),area:$('gL').value,month:+$('gM').value,status:st,pic,c:old?.c||Date.now(),n:old?.n||0},k=+$('gV').value,id=cur||uid('g');$('gd').close();
+ await edit((n,t)=>{n.goals[id]={...v,u:t};delete n.del['g:'+id];if(!old||k!==cho)St.place(n,id,k,t)});if(now()==='chuoi')toi(id);if(st==='done'&&old?.status!=='done')toast('Đã đạt “'+title+'”. Tấm ảnh đã sáng màu thật.')});
 $('gD').onclick=async()=>{const b=S,t=S.goals[cur]?.title;$('gd').close();await drop('goals',cur);undoable('Đã xoá “'+t+'”.',b)};
 $('moi').onclick=()=>{if(ready)openGoal(null)};
+
+/* ---------- chuỗi mục tiêu: việc nhỏ nhất ở dưới, nối dần lên đích lớn nhất ở trên ---------- */
+const TICK='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.500 5.200c6-.7 13-.5 19-.2.400 6 .3 12-.2 18.400-6 .5-12.600.4-18.600 0-.5-6-.6-12-.2-18.200z"/><path class="v" d="M6 14.500c2.500 2 4.300 4.500 5.600 7C14.500 14 19 7.500 26 2"/></svg>';
+let veKey='',vua='';
+const hanOf=g=>g.month?St.HAN[g.month]+(g.month<13?', 2027':''):'';
+const toi=id=>$('ch').querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:calm()});
+/* đoạn dây nối việc dưới lên việc trên; việc dưới xong thì đoạn dây sáng */
+const noi=(d,duoi,tren,sang,day,nut)=>`<div class="noi${sang?' sang':''}${sang&&vua===d?' vua':''}" data-d="${esc(d)}" style="--d:${day.toFixed(1)}px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${duoi} 100C${duoi} 50 ${tren} 50 ${tren} 0"/>${sang?`<path class="s" d="M${duoi} 100C${duoi} 50 ${tren} 50 ${tren} 0"/>`:''}</svg>${nut}</div>`;
+function chuoi(){const L=St.chain(S),N=L.length,hep=$('ch').clientWidth<700,key=text([L,hep,ready]);if(key===veKey)return;veKey=key;
+ const big=L[N-1],B=L.slice(0,-1),xong=B.filter(g=>g.status==='done').length,nay=L.find(g=>g.status!=='done'),p=big?.pic||'u:'+(big?(PHOTOS.find(x=>x.a===big.area)||PHOTOS[0]).id:'1766514855618-5221f47c0241');
+ const hoi=(q,ph,nut)=>`<form class="hoi1"><label for="cT0">${q}</label><div><input id="cT0" maxlength="120" autocomplete="off" placeholder="${ph}"><button class="btn">${nut}</button></div></form>`;
+ let h=`<div class="dinh anh" data-t="${toneOf(p)}" data-s="${big?.status==='done'?'done':'doing'}"${big?` data-id="${esc(big.id)}"`:''}>${img(p,1280)}<div class="dn">`;
+ if(!ready)h+='</div></div>';
+ else if(!N)h+=hoi('Mục tiêu lớn nhất của bạn là gì?','Có studio dựng phim của riêng mình','Đặt làm đích')+'</div></div>'+noi('',50,50,false,5,'')+'<p class="dau0 tay">Đặt đích xong, bạn nối những việc nhỏ dẫn tới nó ở đây.</p>';
+ else{const dong=!B.length?'':big.status==='done'?'Bạn đã tới đích.':xong===B.length?'Mọi việc phía trước đã xong, chỉ còn đích này.':`Đã xong ${xong} trên ${B.length} việc dẫn tới đây.`;
+  h+=`<p>Mục tiêu lớn nhất</p><h2><button type="button" data-g="${esc(big.id)}">${esc(big.title)}</button></h2>${hanOf(big)||big.note?`<p class="gc">${esc([hanOf(big),big.note].filter(Boolean).join('. '))}</p>`:''}<div class="dk"><button type="button" class="btn${big.status==='done'?'':' phu'}" data-k="${esc(big.id)}" aria-pressed="${big.status==='done'}">${big.status==='done'?'Đã đạt':'Đánh dấu đã đạt'}</button><span>${dong}${nay&&nay!==big&&big.status!=='done'?` <button type="button" class="lnk" data-toi="${esc(nay.id)}">Tới việc cần làm bây giờ</button>`:''}</span></div></div></div>`;
+  /* càng gần đích, tấm càng rộng, chữ và dây càng lớn */
+  const t=i=>i/Math.max(1,B.length-1),w=i=>hep?70+22*t(i):36+22*t(i),l=i=>(B.length-1-i)%2?(hep?100-w(i):93-w(i)):(hep?0:7),g=i=>i===B.length?50:+(l(i)+w(i)/2).toFixed(2);
+  const them=(k,chu,nhan,x)=>`<button type="button" class="cg${chu?' chu':''}" data-them="${k}" style="left:${x}%" aria-label="${esc(nhan)}">+${chu?` <span>${chu}</span>`:''}</button>`;
+  h+='<div class="cot">';
+  if(!B.length)h+=noi('',50,50,false,6,'')+`<div class="nac giay bang" style="--w:${hep?100:62}%;--l:${hep?0:19}%;--r:-.6deg">${hoi('Việc nhỏ nhất bạn làm được ngay để tiến tới đó?','Dựng xong 1 video mẫu','Nối vào chuỗi')}</div>`;
+  else{for(let i=B.length-1;i>=0;i--){const s=B[i],cn=s===nay,ok=s.status==='done',ph=[hanOf(s),s.status==='doing'&&!cn?'Đang làm':''].filter(Boolean).join(', ');
+    h+=noi(s.id,g(i),g(i+1),ok,4+5*t(i),them(i+1,N<4?'Thêm việc ở giữa':'',`Thêm việc vào giữa “${s.title}” và “${L[i+1].title}”`,(g(i)+g(i+1))/2));
+    h+=`<article class="nac bang ${ok?'giay xong':cn?'giay nay':'cho'}" data-id="${esc(s.id)}" style="--w:${w(i).toFixed(1)}%;--l:${l(i).toFixed(1)}%;--f:${(29+(hep?11:19)*t(i)).toFixed(1)}px;--r:${tilt(s.id,.9).toFixed(1)}deg">${s.pic?`<div class="anh" data-t="${toneOf(s.pic)}" data-s="${s.status}">${img(s.pic,640)}</div>`:''}${cn?'<p class="nhan">Việc cần làm bây giờ</p>':''}<div class="hg"><button type="button" class="hop" data-k="${esc(s.id)}" aria-pressed="${ok}" aria-label="Đã xong: ${esc(s.title)}">${TICK}</button><button type="button" class="ten" data-g="${esc(s.id)}"><mark>${esc(s.title)}</mark></button><button type="button" class="keo" data-keo="${esc(s.id)}" aria-label="Đổi chỗ “${esc(s.title)}”: kéo, hoặc bấm phím mũi tên lên xuống"><svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 3v22M4.500 8.500 10 3l5.500 5.500M4.500 19.500 10 25l5.500-5.500"/></svg></button></div>${ph||s.note?`<p class="gc">${ph?`<b>${esc(ph)}</b> `:''}${esc(s.note)}</p>`:''}</article>`}
+   h+=noi('',50,g(0),true,4,them(0,'Thêm việc nhỏ hơn, làm trước','Thêm việc nhỏ hơn vào đầu chuỗi',50))}
+  h+='</div>'}
+ vua='';$('ch').innerHTML=h;fillImgs($('ch'))}
+$('ch').addEventListener('submit',async e=>{e.preventDefault();const t=$('cT0').value.trim();if(!t||!ready){$('cT0').focus();return}const b=S,id=uid('g'),dau=!Object.keys(S.goals).length;
+ await edit((n,u)=>{n.goals[id]={title:t,note:'',area:'career',month:0,status:'todo',pic:'',c:u,n:0,u};St.place(n,id,0,u)});undoable(dau?'Đã đặt đích.':'Đã nối việc đầu tiên vào chuỗi.',b);if(dau&&matchMedia('(hover:hover)').matches)$('cT0')?.focus()});
+$('ch').addEventListener('click',async e=>{if(!ready)return;const q=s=>e.target.closest(s),g=q('[data-g]'),k=q('[data-k]'),m=q('[data-them]'),x=q('[data-toi]');
+ if(g)return openGoal(g.dataset.g);if(m)return openGoal(null,{at:+m.dataset.them});if(x)return toi(x.dataset.toi);if(!k)return;
+ const id=k.dataset.k,v=S.goals[id],b=S,on=v.status!=='done';vua=on?id:'';await set('goals',id,{...v,status:on?'done':'doing'});$('ch').querySelector(`[data-k="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+ if(on){const sau=St.chain(S).find(y=>y.status!=='done');undoable('Đã xong “'+v.title+'”.'+(sau?' Tiếp theo: '+sau.title:' Cả chuỗi đã xong.'),b)}});
+async function doi(id,k){const b=S,L=St.chain(S),i=L.findIndex(g=>g.id===id);if(k<0||k>=L.length||k===i)return;await edit((n,t)=>St.place(n,id,k,t));undoable(k===L.length-1?'“'+L[i].title+'” giờ là mục tiêu lớn nhất.':'Đã đổi chỗ “'+L[i].title+'”.',b);($('ch').querySelector(`[data-keo="${CSS.escape(id)}"]`)||$('ch').querySelector('.dinh [data-g]')).focus({preventScroll:true});toi(id)}
+$('ch').addEventListener('keydown',e=>{const h=e.target.closest('[data-keo]');if(!h||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();doi(h.dataset.keo,St.chain(S).findIndex(g=>g.id===h.dataset.keo)+(e.key==='ArrowUp'?1:-1))});
+/* kéo: vị trí mới là số tấm nằm dưới đầu ngón tay */
+$('ch').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-keo]');if(!h||!ready||e.button)return;e.preventDefault();h.focus({preventScroll:true});
+ const id=h.dataset.keo,el=h.closest('.nac'),R=$('ch'),y0=e.clientY+scrollY,O=[...R.querySelectorAll('[data-id]')].filter(x=>x!==el),dau=St.chain(S).findIndex(g=>g.id===id);let y=e.clientY,k=dau,on=true;h.setPointerCapture(e.pointerId);el.classList.add('bay');
+ const xem=()=>{el.style.translate=`0 ${y+scrollY-y0}px`;k=O.filter(x=>{const r=x.getBoundingClientRect();return(x.matches('.dinh')?r.bottom-40:r.top+r.height/2)>y}).length;R.querySelectorAll('.dich').forEach(x=>x.classList.remove('dich'));if(k===dau)return;
+  const duoi=St.chain(S).filter(g=>g.id!==id)[k-1]?.id||'';(k===O.length?R.querySelector('.dinh'):R.querySelector(`.noi[data-d="${CSS.escape(duoi)}"]`))?.classList.add('dich')};
+ const cuon=()=>{if(!on)return;const v=y<90?y-90:y>innerHeight-150?y-innerHeight+150:0;if(v){scrollBy(0,v/6);xem()}requestAnimationFrame(cuon)};requestAnimationFrame(cuon);
+ const di=v=>{y=v.clientY;xem()},het=v=>{on=false;h.removeEventListener('pointermove',di);h.removeEventListener('pointerup',het);h.removeEventListener('pointercancel',het);el.classList.remove('bay');el.style.translate='';R.querySelectorAll('.dich').forEach(x=>x.classList.remove('dich'));if(v.type==='pointerup')doi(id,k)};
+ h.addEventListener('pointermove',di);h.addEventListener('pointerup',het);h.addEventListener('pointercancel',het)});
 
 /* ---------- manifest: mỗi tấm ảnh là một lời, viết thẳng lên ảnh (text) hoặc xuống dưới ảnh (more) ---------- */
 const grow=t=>{if(!t?.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'},calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
@@ -168,10 +213,10 @@ $('dQ').addEventListener('input',older);$('dL').addEventListener('click',e=>{con
 
 /* ---------- tiến độ ---------- */
 function progress(){const G=goals(),n=G.filter(g=>g.status==='done').length;
- $('tH').textContent=!G.length?'Chưa có mục tiêu nào trên bảng.':n===G.length?`Đã đạt cả ${n} mục tiêu của năm 2027.`:n?`Đã đạt ${n} trên ${G.length} mục tiêu.`:`${G.length} mục tiêu đang chờ được thắp sáng.`;
- $('tP').textContent=G.length?'Đánh dấu một mục tiêu là tấm ảnh của nó trên bảng sáng lên màu thật.':'Sang mục Bảng, bấm vào một tấm ảnh để viết mục tiêu đầu tiên.';
- $('ds').innerHTML=St.AREAS.map(a=>{const L=G.filter(g=>g.area===a.id);if(!L.length)return'';return`<section class="tam giay dan0 bang" style="--r:${tilt(a.id,1.3).toFixed(1)}deg"><h3 class="tay">${a.name}<small>${L.filter(g=>g.status==='done').length}/${L.length}</small></h3><ul>${L.map(g=>`<li class="${g.status==='done'?'xong':''}"><button type="button" class="hop" data-k="${esc(g.id)}" aria-pressed="${g.status==='done'}" aria-label="Đã đạt: ${esc(g.title)}"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.500 5.200c6-.7 13-.5 19-.2.400 6 .3 12-.2 18.400-6 .5-12.600.4-18.600 0-.5-6-.6-12-.2-18.200z"/><path class="v" d="M6 14.500c2.500 2 4.300 4.500 5.600 7C14.500 14 19 7.500 26 2"/></svg></button><button type="button" class="ten" data-g="${esc(g.id)}"><mark>${esc(g.title)}</mark></button></li>`).join('')}</ul></section>`}).join('')}
-$('ds').addEventListener('click',async e=>{const k=e.target.closest('[data-k]'),g=e.target.closest('[data-g]');if(g)return openGoal(g.dataset.g);if(!k||!ready)return;const id=k.dataset.k,v=S.goals[id],b=S,on=v.status!=='done';await set('goals',id,{...v,status:on?'done':'doing'});document.querySelector(`[data-k="${CSS.escape(id)}"]`)?.focus();if(on)undoable('Đã đạt “'+v.title+'”.',b)});
+ $('tH').textContent=!G.length?'Chưa có mục tiêu nào trên bảng.':n===G.length?`Đã đạt cả ${n} mục tiêu.`:n?`Đã đạt ${n} trên ${G.length} mục tiêu.`:`${G.length} mục tiêu đang chờ được thắp sáng.`;
+ $('tP').textContent=G.length?'Đánh dấu một mục tiêu là tấm ảnh của nó trên bảng sáng lên màu thật.':'Mở mục Mục tiêu ở thanh dưới để viết cái đầu tiên.';
+ $('ds').innerHTML=St.AREAS.map(a=>{const L=G.filter(g=>g.area===a.id);if(!L.length)return'';return`<section class="tam giay dan0 bang" style="--r:${tilt(a.id,1.3).toFixed(1)}deg"><h3 class="tay">${a.name}<small>${L.filter(g=>g.status==='done').length}/${L.length}</small></h3><ul>${L.map(g=>`<li class="${g.status==='done'?'xong':''}"><button type="button" class="hop" data-k="${esc(g.id)}" aria-pressed="${g.status==='done'}" aria-label="Đã đạt: ${esc(g.title)}">${TICK}</button><button type="button" class="ten" data-g="${esc(g.id)}"><mark>${esc(g.title)}</mark></button></li>`).join('')}</ul></section>`}).join('')}
+$('ds').addEventListener('click',async e=>{const k=e.target.closest('[data-k]'),g=e.target.closest('[data-g]');if(g)return openGoal(g.dataset.g);if(!k||!ready)return;const id=k.dataset.k,v=S.goals[id],b=S,on=v.status!=='done';await set('goals',id,{...v,status:on?'done':'doing'});$('ds').querySelector(`[data-k="${CSS.escape(id)}"]`)?.focus();if(on)undoable('Đã đạt “'+v.title+'”.',b)});
 
 /* ---------- sao lưu ---------- */
 function status(){const c=Cloud.info(),n=St.count(S),has=n.goals+n.mani+n.diary>0;
@@ -195,10 +240,10 @@ $('rs').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target
 /* ---------- chung ---------- */
 let tT;function toast(m,fn){$('tM').textContent=m;$('tU').hidden=!fn;$('toast').classList.add('on');clearTimeout(tT);const off=()=>$('toast').classList.remove('on');$('tU').onclick=()=>{off();fn?.()};tT=setTimeout(off,fn?8000:3600)}
 const PANES=[...document.querySelectorAll('[data-pane]')],now=()=>PANES.find(p=>!p.hidden)?.dataset.pane;
-function draw(){const p=now();if(p==='muc-tieu')board();if(p==='manifest')manifest();if(p==='nhat-ky')diary();if(p==='tien-do')progress();status()}
-function show(){const h=location.hash.slice(1),c=PANES.some(p=>p.dataset.pane===h)?h:'muc-tieu';flush();wall=[];PANES.forEach(p=>{p.hidden=p.dataset.pane!==c});$('the').querySelectorAll('a').forEach(a=>a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('moi').hidden=c!=='muc-tieu'&&c!=='tien-do';scrollTo(0,0);draw()}
+function draw(){const p=now();if(p==='muc-tieu')board();if(p==='chuoi')chuoi();if(p==='manifest')manifest();if(p==='nhat-ky')diary();if(p==='tien-do')progress();status()}
+function show(){const h=location.hash.slice(1),c=PANES.some(p=>p.dataset.pane===h)?h:'muc-tieu';flush();wall=[];PANES.forEach(p=>{p.hidden=p.dataset.pane!==c});$('the').querySelectorAll('a').forEach(a=>a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('moi').hidden=c==='manifest'||c==='nhat-ky';scrollTo(0,0);draw()}
 const regrow=()=>{grow($('dT'));document.querySelectorAll('.tm').forEach(look)};
-addEventListener('hashchange',show);let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(now()==='muc-tieu')board();if(now()==='manifest')manifest();regrow()},120)});
+addEventListener('hashchange',show);let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(now()==='muc-tieu')board();if(now()==='chuoi')chuoi();if(now()==='manifest')manifest();regrow()},120)});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id==='sd'){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 document.addEventListener('visibilitychange',async()=>{if(!ready)return;if(document.hidden){await flush();if(cloudT)push();return}
  try{S=St.merge(S,await St.commit(S))}catch(e){}if(dTm===null)openDay(day===lastT?today():day,true);draw();if(Cloud.info().on)push()});

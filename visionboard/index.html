@@ -13,13 +13,17 @@
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preload" href="font/square-peg-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/noto-serif-display-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
 <main>
 <section class="pane" data-pane="muc-tieu" aria-label="Bảng mục tiêu 2027">
  <div id="bang"></div>
+</section>
+
+<section class="pane ban" data-pane="chuoi" aria-label="Mục tiêu, từ nhỏ đến lớn" hidden>
+ <div id="ch"></div>
 </section>
 
 <section class="pane ban" data-pane="manifest" aria-label="Manifest" hidden>
@@ -52,7 +56,7 @@
 <footer class="chan"><span id="tt" role="status">Đang mở dữ liệu của bạn…</span><button type="button" class="lnk" id="mo">Sao lưu và khôi phục</button><a class="lnk" href="/" style="display:inline-flex;align-items:center">Tất cả ứng dụng LeverUp</a></footer>
 
 <nav id="the" aria-label="Các mục">
- <a href="#muc-tieu">Bảng</a><a href="#manifest">Manifest</a><a href="#nhat-ky">Nhật ký</a><a href="#tien-do">Tiến độ</a><button type="button" id="moi" aria-label="Thêm mục tiêu">+</button>
+ <a href="#muc-tieu">Bảng</a><a href="#chuoi">Mục tiêu</a><a href="#manifest">Manifest</a><a href="#nhat-ky">Nhật ký</a><a href="#tien-do">Tiến độ</a><button type="button" id="moi" aria-label="Thêm mục tiêu">+</button>
 </nav>
 
 <dialog id="gd" class="giay" aria-labelledby="gH"><form id="gf" novalidate>
@@ -63,6 +67,7 @@
   <label class="f">Mục tiêu<input id="gT" maxlength="120" placeholder="Có 5 khách edit quen" autocomplete="off"></label>
   <label class="f">Vì sao, và bước đầu tiên là gì<textarea id="gN" maxlength="600"></textarea></label>
   <div class="hai"><label class="f">Lĩnh vực<select id="gL"></select></label><label class="f">Muốn đạt vào<select id="gM"></select></label></div>
+  <label class="f" id="gVo">Đứng ở đâu trong chuỗi<select id="gV"></select></label>
   <fieldset><legend>Đang ở đâu</legend><div class="ba" id="gS">
    <label><input type="radio" name="st" value="todo"><span>Chưa bắt đầu</span></label><label><input type="radio" name="st" value="doing"><span>Đang làm</span></label><label><input type="radio" name="st" value="done"><span>Đã đạt</span></label></div></fieldset>
   <fieldset><legend>Ảnh</legend><div id="gP" class="dai"></div></fieldset>
@@ -96,6 +101,6 @@
 </dialog>
 
 <div id="toast" role="status"><span id="tM"></span><button type="button" id="tU">Hoàn tác</button></div>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>

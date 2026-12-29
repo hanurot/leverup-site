@@ -1,6 +1,6 @@
 /* Bản sao ngoài máy: một kho GitHub RIÊNG TƯ của chính người dùng.
    Mỗi lần sao lưu là một commit, nên mọi bản cũ đều còn và lấy lại được. */
-import {clean,merge,text,imgRefs,getImg,putImg,isImg} from './store.js?v=8';
+import {clean,merge,text,imgRefs,getImg,putImg,isImg} from './store.js?v=9';
 const KEY='vb2027-cloud',FILE='visionboard/data.json',DIR='visionboard/img';
 export const REPO='hanurot/leverup-data';
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}

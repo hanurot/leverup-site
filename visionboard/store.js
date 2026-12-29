@@ -6,6 +6,8 @@ export const AREAS=[
  {id:'career',name:'Sự nghiệp'},{id:'money',name:'Tài chính'},{id:'health',name:'Sức khoẻ'},{id:'learn',name:'Học tập'},
  {id:'people',name:'Gia đình và bạn bè'},{id:'self',name:'Bản thân'},{id:'travel',name:'Trải nghiệm'}];
 const KINDS=[['goals','g:'],['mani','m:'],['diary','d:'],['photos','p:']];
+/* hạn: 0 là cả năm 2027, 1 đến 12 là tháng của 2027, từ 13 là những năm sau */
+export const HAN=['Cả năm 2027',...Array.from({length:12},(_,i)=>'Tháng '+(i+1)),'Năm 2028','Năm 2029','Năm 2030','Sau 2030'];
 export const OPENS=['Tôi là','Tôi có','Tôi đang','Tôi sống','Tôi đã','Tôi được'];
 const pad=n=>String(n).padStart(2,'0');
 export const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -17,10 +19,16 @@ const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(+v)?
 const pic=v=>typeof v==='string'&&/^(u:[\w-]{5,60}|h:[0-9a-f]{24})$/.test(v)?v:'';
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const okId=k=>/^[\w-]{1,60}$/.test(k)&&k!=='__proto__';
+/* Chuỗi mục tiêu xếp từ nhỏ đến lớn theo n (0 là chưa xếp, theo thứ tự thêm vào); cái cuối cùng là đích lớn nhất. */
+export const chain=s=>Object.entries(s.goals).map(([id,g])=>({id,...g})).sort((a,b)=>a.n-b.n||a.c-b.c||(a.id<b.id?-1:1));
+/* đặt mục tiêu id vào vị trí k; chỉ đánh số lại cả chuỗi khi không còn chỗ chen, để hai máy ít đụng nhau */
+export function place(s,id,k,t){const L=chain(s).filter(g=>g.id!==id),a=k?L[k-1].n:0,last=k>=L.length;
+ if(L.every(g=>g.n>0)&&(last||L[k].n-a>1e-6)){s.goals[id]={...s.goals[id],n:last?a+1:(a+L[k].n)/2,u:t};return}
+ const I=L.map(g=>g.id);I.splice(k,0,id);I.forEach((i,j)=>{if(s.goals[i].n!==j+1)s.goals[i]={...s.goals[i],n:j+1,u:t}})}
 export const empty=()=>({v:2,goals:{},mani:{},diary:{},photos:{},word:{t:'',u:0},hero:{pic:'',u:0},del:{}});
 export function clean(s){s=obj(s);const o=empty();
  for(const[k,g]of Object.entries(obj(s.goals))){if(!okId(k)||!g||!str(g.title,120).trim())continue;
-  o.goals[k]={title:str(g.title,120),note:str(g.note,600),area:AREAS.some(a=>a.id===g.area)?g.area:'self',month:Math.min(12,Math.max(0,Math.round(num(g.month)))),status:['todo','doing','done'].includes(g.status)?g.status:'todo',pic:pic(g.pic),c:num(g.c),u:num(g.u)}}
+  o.goals[k]={title:str(g.title,120),note:str(g.note,600),area:AREAS.some(a=>a.id===g.area)?g.area:'self',month:Math.min(16,Math.max(0,Math.round(num(g.month)))),n:Math.max(0,num(g.n)),status:['todo','doing','done'].includes(g.status)?g.status:'todo',pic:pic(g.pic),c:num(g.c),u:num(g.u)}}
  /* một tấm manifest là một tấm ảnh: text viết trên ảnh, more viết dưới ảnh; tấm chỉ có ảnh, chưa có chữ, vẫn được giữ */
  for(const[k,m]of Object.entries(obj(s.mani)))if(okId(k)&&m&&(str(m.text,2000).trim()||str(m.more,20000).trim()||pic(m.pic)))o.mani[k]={text:str(m.text,2000),open:m.open===''?'':OPENS.includes(m.open)?m.open:OPENS[0],more:str(m.more,20000),pic:pic(m.pic),u:num(m.u)};
  for(const[k,d]of Object.entries(obj(s.diary))){if(!isDay(k)||!d)continue;const e={t:str(d.t,20000),m:[0,1,2,3].includes(d.m)?d.m:null,pic:pic(d.pic),u:num(d.u)};if(e.t.trim()||e.m!==null||e.pic)o.diary[k]=e}

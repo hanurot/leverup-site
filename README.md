@@ -19,7 +19,7 @@ Mọi chữ và danh sách video nằm trong `hanuredit-portfolio/data.js`. Mở
 
 ## Vision board (mục tiêu, manifest, nhật ký)
 
-Trang https://leverup.site/visionboard/. Kho này chỉ chứa giao diện, không chứa nội dung bạn viết. Nội dung nằm ở ba nơi:
+Trang https://leverup.site/visionboard/. Mục "Mục tiêu" (leverup.site/visionboard/#chuoi) nối các việc từ nhỏ đến lớn thành một chuỗi, tấm trên cùng là đích lớn nhất. Kho này chỉ chứa giao diện, không chứa nội dung bạn viết. Nội dung nằm ở ba nơi:
 
 - Trên máy đang dùng: tự lưu, kèm nhiều bản chụp cũ.
 - Trong kho GitHub riêng tư `leverup-data`, sau khi bật ở "Sao lưu và khôi phục" cuối trang. Mỗi lần sao lưu là một commit nên bản cũ nào cũng lấy lại được.
