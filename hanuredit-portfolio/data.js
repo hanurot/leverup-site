@@ -85,8 +85,24 @@ window.DATA = {
    "sub": "Property tours and construction progress",
    "videos": [
     {
-     "f": "property-tour",
-     "name": "Property tour"
+     "f": "modern-home",
+     "name": "Modern home tour, drone and interior speed ramps"
+    },
+    {
+     "f": "desert-home",
+     "name": "Desert home tour with host"
+    },
+    {
+     "f": "home-tour",
+     "name": "Home tour with host and motion graphics"
+    },
+    {
+     "f": "dearborn-listing",
+     "name": "Dearborn listing"
+    },
+    {
+     "f": "brick-colonial",
+     "name": "Brick colonial, drone to interior"
     },
     {
      "f": "construction",
