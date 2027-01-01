@@ -44,10 +44,9 @@ function tab(v){$('app').classList.toggle('view',v);$('t1').setAttribute('aria-p
 const lists=()=>[...D.work.map(c=>({t:c.title,v:c.videos})),{t:D.clients.title,v:D.clients.videos}];
 const panel=(id,title,sub,body)=>`<details class="p" data-p="${id}" ${opened.has(id)?'open':''}><summary>${esc(title)} <small>${sub||''}</small></summary><div class="in">${body}</div></details>`;
 const inp=(path,label,hint='')=>`<label class="f">${label}<input data-k="${path}" value="${esc(get(path))}"></label>${hint}`;
-const two=(path,label)=>`<div class="g2">${inp(path,label+' <small>tiếng Anh</small>')}${inp(path+'_vi',label+' <small>tiếng Việt</small>')}</div>`;
-const LIST=/^(skills|lines|facts)(_vi)?$/;
+const LIST=/^(skills|lines|facts)$/;
 const area=(path,label,rows)=>`<label class="f">${label}<textarea data-k="${path}" rows="${rows}">${esc(LIST.test(path)?(get(path)||[]).join('\n'):get(path))}</textarea></label>`;
-const twoArea=(path,label,rows,hint='')=>`<div><div class="g2">${area(path,label+' <small>tiếng Anh</small>',rows)}${area(path+'_vi',label+' <small>tiếng Việt</small>',rows)}</div>${hint?`<p class="hint" style="margin-top:6px">${hint}</p>`:''}</div>`;
+const note=t=>`<p class="hint" style="margin-top:-9px">${t}</p>`;
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],D);
 const put=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],D)[l]=v};
 function rows(li){const L=lists(),v=L[li].v;
@@ -62,16 +61,16 @@ function draw(){
  const act=document.activeElement?.dataset?.k,sel=act&&[document.activeElement.selectionStart,document.activeElement.selectionEnd];
  $('panels').innerHTML=
  panel('info','Thông tin','tên, ảnh, giới thiệu, nhận việc',`
-  ${two('name','Tên')}${two('role','Nghề')}
+  <div class="g2">${inp('name','Tên')}${inp('role','Nghề')}</div>
   <div class="pic"><img src="${esc(at(D.photo))}" alt="Ảnh chân dung"><button class="b s" data-a="photo">Đổi ảnh chân dung</button></div>
-  ${twoArea('about','Giới thiệu',5)}
-  ${twoArea('lines','Chữ chạy dưới ảnh',3,'Mỗi dòng một câu, viết kiểu: chữ nhỏ | CHỮ LỚN')}
-  ${twoArea('skills','Kỹ năng',5,'Mỗi dòng một kỹ năng.')}
-  ${twoArea('facts','Thông tin nhận việc',6,'Mỗi dòng một mục, viết kiểu: Tên mục | nội dung')}`)
+  ${area('about','Giới thiệu',5)}
+  ${area('lines','Chữ chạy dưới ảnh',3)}${note('Mỗi dòng một câu, viết kiểu: chữ nhỏ | CHỮ LỚN')}
+  ${area('skills','Kỹ năng',5)}${note('Mỗi dòng một kỹ năng.')}
+  ${area('facts','Thông tin nhận việc',6)}${note('Mỗi dòng một mục, viết kiểu: Tên mục | nội dung')}`)
  +panel('contact','Liên hệ','để trống ô nào thì ô đó ẩn trên web',`<div class="g2">${inp('contact.zalo','Số Zalo')}${inp('contact.whatsapp','Số WhatsApp')}</div><div class="g2">${inp('contact.email','Email')}${inp('contact.youtube','Link YouTube')}</div>`)
- +D.work.map((c,i)=>panel(c.id,c.title,c.videos.length+' video',`${two(`work.${i}.title`,'Tên mục')}${two(`work.${i}.sub`,'Dòng giới thiệu mục')}${rows(i)}`)).join('')
+ +D.work.map((c,i)=>panel(c.id,c.title,c.videos.length+' video',`${inp(`work.${i}.title`,'Tên mục')}${inp(`work.${i}.sub`,'Dòng giới thiệu mục')}${rows(i)}`)).join('')
  +panel('clients',D.clients.title,D.clients.show?D.clients.videos.length+' video':'đang ẩn',`<label class="chk"><input type="checkbox" data-a="show" ${D.clients.show?'checked':''}><span>Hiện mục này trên web</span></label>
-  ${two('clients.title','Tên mục')}${two('clients.note','Dòng giới thiệu mục')}${rows(D.work.length)}`)
+  ${inp('clients.title','Tên mục')}${inp('clients.note','Dòng giới thiệu mục')}${rows(D.work.length)}`)
  +panel('hist','Các bản đã lưu','quay lại bản cũ khi sửa nhầm','<div class="hist" id="hist"><small>Đang tải…</small></div>')
  +panel('more','Dung lượng và mã truy cập','',`<div id="space"><small>Đang tính…</small></div>
   <p>Khi mã truy cập hết hạn hoặc bị xóa, trang này sẽ hỏi mã mới.</p>
