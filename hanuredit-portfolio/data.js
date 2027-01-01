@@ -62,6 +62,14 @@ window.DATA = {
      "name": "Online fitness coach"
     },
     {
+     "f": "views-buyers",
+     "name": "Views without buyers"
+    },
+    {
+     "f": "gym-interview",
+     "name": "Gym street interview"
+    },
+    {
      "f": "agency-hiring",
      "name": "Agency hiring ad"
     },
