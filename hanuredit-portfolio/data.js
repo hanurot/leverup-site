@@ -59,21 +59,15 @@ window.DATA = {
    "videos": [
     {
      "f": "fitness-coach",
-     "name": "Online fitness coach",
-     "name_vi": "HLV thể hình online",
-     "t": 16
+     "name": "Online fitness coach"
     },
     {
      "f": "agency-hiring",
-     "name": "Agency hiring ad",
-     "name_vi": "Agency tuyển editor",
-     "t": 20
+     "name": "Agency hiring ad"
     },
     {
      "f": "storytelling",
-     "name": "Talking-head story",
-     "name_vi": "Kể chuyện trước máy quay",
-     "t": 64
+     "name": "Talking-head story"
     }
    ]
   },
@@ -86,21 +80,15 @@ window.DATA = {
    "videos": [
     {
      "f": "fence-company",
-     "name": "Fence company promo",
-     "name_vi": "Công ty làm hàng rào",
-     "t": 48
+     "name": "Fence company promo"
     },
     {
      "f": "personal-brand",
-     "name": "Personal brand clip",
-     "name_vi": "Thương hiệu cá nhân",
-     "t": 41
+     "name": "Personal brand clip"
     },
     {
      "f": "book-promo",
-     "name": "Book pre-order promo",
-     "name_vi": "Mở bán sách",
-     "t": 87
+     "name": "Book pre-order promo"
     }
    ]
   },
@@ -113,21 +101,15 @@ window.DATA = {
    "videos": [
     {
      "f": "property-tour",
-     "name": "Property tour",
-     "name_vi": "Tour nhà",
-     "t": 133
+     "name": "Property tour"
     },
     {
      "f": "realtor-tip",
-     "name": "Real estate talking head",
-     "name_vi": "Talking-head bất động sản",
-     "t": 54
+     "name": "Real estate talking head"
     },
     {
      "f": "construction",
-     "name": "Construction progress",
-     "name_vi": "Tiến độ công trình",
-     "t": 89
+     "name": "Construction progress"
     }
    ]
   }
@@ -141,39 +123,27 @@ window.DATA = {
   "videos": [
    {
     "f": "client-lyriq",
-    "name": "Cadillac LYRIQ, Regen on Demand",
-    "name_vi": "Cadillac LYRIQ, phanh tái sinh",
-    "t": 33
+    "name": "Cadillac LYRIQ, Regen on Demand"
    },
    {
     "f": "client-hrv",
-    "name": "Honda HR-V, cargo floor",
-    "name_vi": "Honda HR-V, sàn khoang hành lý",
-    "t": 22
+    "name": "Honda HR-V, cargo floor"
    },
    {
     "f": "client-lexus",
-    "name": "Lexus, door handle",
-    "name_vi": "Lexus, tay nắm cửa",
-    "t": 62
+    "name": "Lexus, door handle"
    },
    {
     "f": "client-maintenance",
-    "name": "Lexus, maintenance light",
-    "name_vi": "Lexus, đèn báo bảo dưỡng",
-    "t": 34
+    "name": "Lexus, maintenance light"
    },
    {
     "f": "client-escalade",
-    "name": "Cadillac Escalade, navigation",
-    "name_vi": "Cadillac Escalade, dẫn đường",
-    "t": 40
+    "name": "Cadillac Escalade, navigation"
    },
    {
     "f": "client-christmas",
-    "name": "Christmas song game",
-    "name_vi": "Trò chơi nhạc Giáng sinh",
-    "t": 60
+    "name": "Christmas song game"
    }
   ]
  }

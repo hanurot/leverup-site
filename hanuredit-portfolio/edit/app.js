@@ -52,8 +52,7 @@ const get=p=>p.split('.').reduce((o,k)=>o?.[k],D);
 const put=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],D)[l]=v};
 function rows(li){const L=lists(),v=L[li].v;
  return `<div class="vlist">${v.map((x,n)=>`<div class="row ${fresh.has(`v/${x.f}.mp4`)&&!saved.includes(`"${x.f}"`)?'new':''}"><img class="th" src="${esc(at(`img/${x.f}.jpg`))}" alt=""><div>
-  <input data-k="${li<D.work.length?`work.${li}.videos`:'clients.videos'}.${n}.name" value="${esc(x.name)}" aria-label="Tên video tiếng Anh" placeholder="Tên video (tiếng Anh)">
-  <input data-k="${li<D.work.length?`work.${li}.videos`:'clients.videos'}.${n}.name_vi" value="${esc(x.name_vi)}" aria-label="Tên video tiếng Việt" placeholder="Tên video (tiếng Việt)" style="margin-top:7px">
+  <input data-k="${li<D.work.length?`work.${li}.videos`:'clients.videos'}.${n}.name" value="${esc(x.name)}" aria-label="Tên video, không hiện trên web" placeholder="Tên để bạn nhớ, không hiện trên web">
   <div class="act"><button class="b s sq" data-a="up" data-l="${li}" data-n="${n}" aria-label="Đưa lên trước" ${n?'':'disabled'}>↑</button><button class="b s sq" data-a="down" data-l="${li}" data-n="${n}" aria-label="Đưa xuống sau" ${n<v.length-1?'':'disabled'}>↓</button><button class="b s" data-a="swap" data-l="${li}" data-n="${n}">Thay video</button><select data-a="move" data-l="${li}" data-n="${n}" aria-label="Chuyển sang mục khác">${L.map((o,i)=>`<option value="${i}" ${i===li?'selected':''}>${i===li?'Mục: ':'Chuyển sang '}${esc(o.t)}</option>`).join('')}</select><button class="b s del" data-a="del" data-l="${li}" data-n="${n}">Bỏ</button></div></div></div>`).join('')}
   ${jobs.filter(j=>j.li===li).map(j=>`<div class="job" id="${j.id}">${jobText(j)}</div>`).join('')}</div>
   <button class="b dark" data-a="add" data-l="${li}">+ Thêm video</button>`}
@@ -116,9 +115,9 @@ async function work(){if(busy)return;const j=jobs.find(x=>x.wait);if(!j)return;b
   const r=await pack(j.file,p=>{j.p=p;if(performance.now()-last>200){last=performance.now();show()}});
   const f='video-'+Date.now().toString(36);keep(`v/${f}.mp4`,r.v);keep(`v/${f}-loop.mp4`,r.loop);keep(`img/${f}.jpg`,r.img);
   snap();const v=lists()[j.li].v,at=j.replace?v.findIndex(x=>x.f===j.replace):-1;
-  const t=Math.round(r.dur);if(at>=0)v[at]={...v[at],f,t};else v.push({f,t,name:j.file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()});
+  if(at>=0)v[at]={...v[at],f};else v.push({f,name:j.file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()});
   jobs=jobs.filter(x=>x!==j);
-  state(r.lostSound?`“${j.name}” đã nén xong nhưng trình duyệt không giữ được tiếng. Hãy thử bằng Chrome trên máy tính.`:`“${j.name}” đã nén xong (${mb(j.file.size)} còn ${mb(r.v.size)}). Đặt tên rồi bấm Lưu lên web.`,r.lostSound?'bad':'ok');
+  state(r.lostSound?`“${j.name}” đã nén xong nhưng trình duyệt không giữ được tiếng. Hãy thử bằng Chrome trên máy tính.`:`“${j.name}” đã nén xong (${mb(j.file.size)} còn ${mb(r.v.size)}). Bấm Lưu lên web để đăng.`,r.lostSound?'bad':'ok');
  }catch(err){console.error(err);j.err=err.message||'Không nén được video này.'}
  busy=false;draw();mark();work()}
 

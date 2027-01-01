@@ -61,9 +61,7 @@ nav a.on{border-color:var(--ink)}
 section{padding-top:44px;scroll-margin-top:58px;max-width:1040px}
 h2{font-size:clamp(25px,2.3vw,34px)}
 .sub{color:var(--soft);margin-top:5px;max-width:60ch}
-.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 16px;margin-top:20px}
-figcaption{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:16px;line-height:1.3;margin-top:9px}
-figcaption time{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
 .vid{position:relative;display:block;width:100%;aspect-ratio:9/16;background:#1a1a1a;overflow:hidden;border-radius:4px}
 .vid img,.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vid video{opacity:0;transition:opacity .3s}
@@ -81,8 +79,7 @@ dd{max-width:60ch}
 /* player */
 dialog{border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;color:#fff}
 dialog[open]{display:grid;place-items:center}
-dialog video{--ar:.5625;display:block;height:min(100dvh - 84px,(100vw - 160px)/var(--ar));aspect-ratio:var(--ar);background:#000;margin-top:40px}
-#cap{position:fixed;left:24px;right:80px;top:0;height:64px;display:flex;align-items:center;font-weight:600}
+dialog video{--ar:.5625;display:block;height:min(100dvh - 32px,(100vw - 160px)/var(--ar));aspect-ratio:var(--ar);background:#000}
 dialog button{position:fixed;width:52px;height:52px;display:grid;place-items:center;z-index:2;border-radius:4px}
 dialog button:hover{background:var(--sun);color:#000}
 dialog :focus-visible{outline-color:var(--sun)}
@@ -99,9 +96,7 @@ dialog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6
  nav{gap:22px}
  section{padding-top:32px}
  .vids{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(43vw,230px);gap:12px;margin:16px calc(var(--pad)*-1) 0;padding:0 var(--pad);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--pad);scrollbar-width:none}
- .vids figure{scroll-snap-align:start}
- figcaption{display:block;font-size:15px}
- figcaption time{display:block}
+ .vid{scroll-snap-align:start}
  .vid i{width:44px;height:44px}.vid i::after{left:17px;top:14px;border-width:8px 0 8px 13px}
  dl div{grid-template-columns:1fr;gap:2px}
  .dock{position:fixed;inset:auto 0 0;z-index:3;background:var(--sun);padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:block;transform:translateY(100%);visibility:hidden;transition:transform .2s,visibility .2s}
@@ -137,7 +132,6 @@ dialog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6
 <div class="dock" id="dock"><address class="contact"></address></div>
 
 <dialog id="dlg">
- <p id="cap"></p>
  <button id="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
  <button id="p"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
  <video id="full" controls playsinline></video>
@@ -146,6 +140,6 @@ dialog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6
 
 <!-- All text and the video list live in data.js. Edit them at /hanuredit-portfolio/edit/ -->
 <script>document.write('<script src="data.js?t='+Math.floor(Date.now()/30000)+'"><\/script>')</script>
-<script src="page.js?v=2"></script>
+<script src="page.js?v=3"></script>
 </body>
 </html>

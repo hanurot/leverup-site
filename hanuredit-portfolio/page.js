@@ -14,9 +14,8 @@ if(!UI[lang])lang=/^vi/i.test(navigator.language)?'vi':'en';
 
 const tr=(o,k)=>{const v=lang==='vi'?o[k+'_vi']:null;return (Array.isArray(v)?v.length:v)?v:o[k]};
 const src=v=>v._src||{v:`v/${v.f}.mp4`,loop:v.loop===false?'':`v/${v.f}-loop.mp4`,img:`img/${v.f}.jpg`};
-const time=s=>s?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'';
 const fit=(t,max,width,em)=>`font-size:min(${max}px,${(width/(Math.max(t.length,1)*em)).toFixed(2)}cqi)`;
-const vid=v=>{const s=src(v),n=tr(v,'name');all.push(v);return `<figure><button class="vid" aria-label="${esc(UI[lang].play+': '+n)}"><img src="${esc(s.img)}" alt="" loading="lazy" width="540" height="960">${s.loop?`<video muted loop playsinline preload="none" src="${esc(s.loop)}" tabindex="-1" aria-hidden="true"></video>`:''}<i></i></button><figcaption>${esc(n)}${v.t?` <time>${time(v.t)}</time>`:''}</figcaption></figure>`};
+const vid=v=>{const s=src(v);all.push(v);return `<button class="vid" aria-label="${esc(UI[lang].play+': '+v.name)}"><img src="${esc(s.img)}" alt="" loading="lazy" width="540" height="960">${s.loop?`<video muted loop playsinline preload="none" src="${esc(s.loop)}" tabindex="-1" aria-hidden="true"></video>`:''}<i></i></button>`};
 
 /* looping previews play only while they are on screen */
 const roll=c=>{const v=c.querySelector('video');if(!v)return;v.muted=true;v.play().then(()=>c.classList.add('on')).catch(()=>{})};
@@ -70,7 +69,7 @@ let tick;function spy(){tick=0;const links=[...$('nav').children];let on=links[0
 addEventListener('scroll',()=>{tick||=requestAnimationFrame(spy)},{passive:true});
 
 /* player */
-const open_=k=>{i=(k+all.length)%all.length;const s=src(all[i]),n=tr(all[i],'name');full.style.removeProperty('--ar');full.poster=s.img;full.src=s.v;$('cap').textContent=n;dlg.setAttribute('aria-label',n);if(!dlg.open)dlg.showModal();cards.forEach(rest);full.play().catch(()=>{})};
+const open_=k=>{i=(k+all.length)%all.length;const s=src(all[i]);full.style.removeProperty('--ar');full.poster=s.img;full.src=s.v;dlg.setAttribute('aria-label',all[i].name);if(!dlg.open)dlg.showModal();cards.forEach(rest);full.play().catch(()=>{})};
 full.addEventListener('loadedmetadata',()=>{if(full.videoWidth)full.style.setProperty('--ar',full.videoWidth/full.videoHeight)});
 $('x').onclick=()=>dlg.close();$('p').onclick=()=>open_(i-1);$('n').onclick=()=>open_(i+1);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
