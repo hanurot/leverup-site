@@ -17,7 +17,7 @@ Mọi chữ và danh sách video nằm trong `hanuredit-portfolio/data.js`. Mở
 - Ảnh bìa của video: `hanuredit-portfolio/img/TÊN.jpg`.
 - Trong `data.js`, `"f"` là TÊN của file, `"name"` là tên để bạn phân biệt, không hiện trên web.
 - Trang có hai thứ tiếng. Ô tiếng Việt là ô có đuôi `_vi`, ví dụ `name` và `name_vi`. Để trống ô tiếng Việt thì web dùng chữ tiếng Anh.
-- Gửi link kèm `?lang=vi` hoặc `?lang=en` để mở đúng thứ tiếng, thêm `#real-estate`, `#short-form`, `#marketing` hoặc `#clients` để mở thẳng một mục.
+- Gửi link kèm `?lang=vi` hoặc `?lang=en` để mở đúng thứ tiếng, thêm `#real-estate`, `#talking-head`, `#marketing` hoặc `#clients` để mở thẳng một mục.
 
 ## Vision board (mục tiêu, manifest, nhật ký)
 

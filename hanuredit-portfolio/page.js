@@ -64,7 +64,7 @@ window.render=function(D){
 $('lang').onclick=e=>{const l=e.target.dataset.l;if(!l||l===lang)return;lang=l;try{localStorage.setItem('hanur-lang',l)}catch(_){}render(data)};
 document.addEventListener('click',async e=>{const b=e.target.closest('button.copy');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.m);b.textContent=UI[lang].copied;setTimeout(()=>b.textContent=UI[lang].copy+' '+b.dataset.m,1800)}catch(_){location.href='mailto:'+b.dataset.m}});
 new IntersectionObserver(([e])=>$('dock').classList.toggle('up',!e.isIntersecting&&e.boundingClientRect.top<0)).observe($('contact'));
-let tick;function spy(){tick=0;const links=[...$('nav').children];let on=links[0];links.forEach(a=>{if($(a.hash.slice(1))?.getBoundingClientRect().top<innerHeight*.4)on=a});
+let tick;function spy(){tick=0;const links=[...$('nav').children];let on=links[0];links.forEach(a=>{if($(a.hash.slice(1))?.getBoundingClientRect().top<Math.min(innerHeight*.4,260))on=a});
  links.forEach(a=>{const was=a.classList.contains('on');a.classList.toggle('on',a===on);if(a===on&&!was)$('nav').scrollTo({left:a.offsetLeft-20,behavior:still?'auto':'smooth'})})}
 addEventListener('scroll',()=>{tick||=requestAnimationFrame(spy)},{passive:true});
 

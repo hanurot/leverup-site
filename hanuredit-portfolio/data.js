@@ -51,9 +51,9 @@ window.DATA = {
  },
  "work": [
   {
-   "id": "short-form",
-   "title": "Short-form",
-   "title_vi": "Video ngắn",
+   "id": "talking-head",
+   "title": "Talking-head",
+   "title_vi": "Talking-head",
    "sub": "TikTok, Reels and YouTube Shorts",
    "sub_vi": "TikTok, Reels và YouTube Shorts",
    "videos": [
@@ -68,6 +68,10 @@ window.DATA = {
     {
      "f": "storytelling",
      "name": "Talking-head story"
+    },
+    {
+     "f": "realtor-tip",
+     "name": "Real estate talking head"
     }
    ]
   },
@@ -96,16 +100,12 @@ window.DATA = {
    "id": "real-estate",
    "title": "Real estate",
    "title_vi": "Bất động sản",
-   "sub": "Property tours, talking heads and construction progress",
-   "sub_vi": "Tour nhà, talking-head và tiến độ công trình",
+   "sub": "Property tours and construction progress",
+   "sub_vi": "Tour nhà và tiến độ công trình",
    "videos": [
     {
      "f": "property-tour",
      "name": "Property tour"
-    },
-    {
-     "f": "realtor-tip",
-     "name": "Real estate talking head"
     },
     {
      "f": "construction",

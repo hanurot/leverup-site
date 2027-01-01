@@ -86,6 +86,7 @@ dialog :focus-visible{outline-color:var(--sun)}
 dialog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
 #x{top:6px;right:14px}#p{left:14px;top:calc(50% - 26px)}#n{right:14px;top:calc(50% - 26px)}
 
+@media(min-width:861px){.vids:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}}
 @media(max-width:860px){
  :root{--side:100%;--pad:20px}
  .id{position:static;width:auto;overflow:visible}
@@ -140,6 +141,6 @@ dialog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6
 
 <!-- All text and the video list live in data.js. Edit them at /hanuredit-portfolio/edit/ -->
 <script>document.write('<script src="data.js?t='+Math.floor(Date.now()/30000)+'"><\/script>')</script>
-<script src="page.js?v=3"></script>
+<script src="page.js?v=4"></script>
 </body>
 </html>
