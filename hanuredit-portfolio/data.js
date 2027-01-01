@@ -66,8 +66,8 @@ window.DATA = {
    "sub": "Service promos, personal brands and product launches",
    "videos": [
     {
-     "f": "fence-company",
-     "name": "Fence company promo"
+     "f": "denver-fence",
+     "name": "Denver fence company promo"
     },
     {
      "f": "personal-brand",
