@@ -115,31 +115,6 @@ window.DATA = {
   "show": true,
   "title": "Client work",
   "note": "Videos for car dealerships, shown with each client’s permission",
-  "videos": [
-   {
-    "f": "client-lyriq",
-    "name": "Cadillac LYRIQ, Regen on Demand"
-   },
-   {
-    "f": "client-hrv",
-    "name": "Honda HR-V, cargo floor"
-   },
-   {
-    "f": "client-lexus",
-    "name": "Lexus, door handle"
-   },
-   {
-    "f": "client-maintenance",
-    "name": "Lexus, maintenance light"
-   },
-   {
-    "f": "client-escalade",
-    "name": "Cadillac Escalade, navigation"
-   },
-   {
-    "f": "client-christmas",
-    "name": "Christmas song game"
-   }
-  ]
+  "videos": []
  }
 };
