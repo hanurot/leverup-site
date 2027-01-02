@@ -28,6 +28,16 @@ Trang https://leverup.site/visionboard/. Mục "Mục tiêu" (leverup.site/visio
 
 Mất máy hoặc xóa trình duyệt: mở trang trên máy mới, vào "Sao lưu và khôi phục", dán mã truy cập là dữ liệu về lại. Mất mã thì tạo mã khác cho kho `leverup-data`.
 
+## Nhật ký ảnh
+
+Trang https://leverup.site/nhatky/. Mỗi lần ghi là ảnh kèm một dòng chữ. Kho này là công khai nên chỉ chứa giao diện, không bao giờ để ảnh hay chữ của nhật ký ở đây. Nội dung nằm ở:
+
+- Trên máy đang dùng (ảnh lưu cạnh dài tối đa 2560 px).
+- Trong kho GitHub riêng tư `leverup-data`, thư mục `nhatky/`, sau khi bật ở "Sao lưu và khôi phục" cuối trang. Máy nào đã bật sao lưu cho Vision board thì nhật ký tự dùng chung mã đó.
+- File `.json` tự tải về từ cùng chỗ đó, gồm cả ảnh.
+
+"Xoá hẳn" gỡ ảnh khỏi nhật ký và khỏi thư mục, nhưng lịch sử commit của `leverup-data` vẫn còn bản cũ.
+
 ## Cần nhớ
 
 Tên miền leverup.site mua ở Hostinger, hết hạn ngày 29/11/2027. Phải gia hạn trước ngày đó.
