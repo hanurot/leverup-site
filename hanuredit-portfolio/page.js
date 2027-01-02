@@ -14,13 +14,13 @@ const roll=c=>{const v=c.querySelector('video');if(!v)return;v.muted=true;v.play
 const rest=c=>c.querySelector('video')?.pause();
 const io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting){seen.add(c);if(!dlg.open)roll(c)}else{seen.delete(c);rest(c)}}),{threshold:.35});
 
-/* captions under the portrait: two passes, then rest on the first line */
+/* captions under the portrait: two passes, then rest on the last line */
 let capT;
 function captions(lines){clearTimeout(capT);const L=(lines||[]).map(l=>l.split('|').map(s=>s.trim())).filter(l=>l[0]);const box=$('l3');box.hidden=!L.length;if(!L.length)return;
- let n=0;const show=go=>{const[a,b='']=L[n%L.length];let w=0;const words=t=>t.split(/\s+/).map(x=>`<span style="--i:${w++}">${esc(x)}</span>`).join(' ');
+ let n=still?L.length-1:0;const show=go=>{const[a,b='']=L[n%L.length];let w=0;const words=t=>t.split(/\s+/).map(x=>`<span style="--i:${w++}">${esc(x)}</span>`).join(' ');
   box.className='l3'+(go?' go':'');box.innerHTML=(b?`<small>${words(a)}</small>`:'')+`<b style="${fit(b||a,36,90,.86)}">${words(b||a)}</b>`};
  show(!still);if(still||L.length<2)return;
- const step=()=>{n++;show(true);if(n<L.length*2)capT=setTimeout(step,2300)};capT=setTimeout(step,2600)}
+ const step=()=>{n++;show(true);if(n<L.length*2-1)capT=setTimeout(step,2300)};capT=setTimeout(step,2600)}
 
 function contact(c){const out=[],num=s=>(s||'').replace(/[^\d+]/g,''),z=num(c.zalo).replace('+',''),w=num(c.whatsapp).replace(/^0/,'84').replace('+',''),m=(c.email||'').trim(),y=(c.youtube||'').trim();
  const zb=z&&[u.zalo,`https://zalo.me/${z}`],wb=w&&[u.wa,`https://wa.me/${w}`];

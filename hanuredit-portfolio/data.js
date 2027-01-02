@@ -4,7 +4,6 @@ window.DATA = {
  "role": "Video editor",
  "photo": "img/duong.jpg",
  "lines": [
-  "Hi, I’m | Anh Duong",
   "You send me | raw footage",
   "You get back | a finished video"
  ],
@@ -35,6 +34,14 @@ window.DATA = {
    "sub": "TikTok, Reels and YouTube Shorts",
    "videos": [
     {
+     "f": "realtor-tip",
+     "name": "Real estate talking head"
+    },
+    {
+     "f": "gym-interview",
+     "name": "Gym street interview"
+    },
+    {
      "f": "fitness-coach",
      "name": "Online fitness coach"
     },
@@ -43,20 +50,12 @@ window.DATA = {
      "name": "Views without buyers"
     },
     {
-     "f": "gym-interview",
-     "name": "Gym street interview"
-    },
-    {
-     "f": "agency-hiring",
-     "name": "Agency hiring ad"
-    },
-    {
      "f": "storytelling",
      "name": "Talking-head story"
     },
     {
-     "f": "realtor-tip",
-     "name": "Real estate talking head"
+     "f": "agency-hiring",
+     "name": "Agency hiring ad"
     }
    ]
   },
@@ -117,12 +116,12 @@ window.DATA = {
   "note": "Videos for car dealerships, shown with each client’s permission",
   "videos": [
    {
-    "f": "client-lyriq",
-    "name": "Cadillac LYRIQ, Regen on Demand"
-   },
-   {
     "f": "client-hrv",
     "name": "Honda HR-V, cargo floor"
+   },
+   {
+    "f": "client-lyriq",
+    "name": "Cadillac LYRIQ, Regen on Demand"
    },
    {
     "f": "client-lexus",

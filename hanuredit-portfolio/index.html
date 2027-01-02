@@ -51,7 +51,7 @@ a{color:inherit}
 /* work */
 main{margin-left:var(--side);padding:0 var(--pad) 72px}
 nav{position:sticky;top:0;z-index:2;background:#fff;display:flex;gap:26px;padding:0 var(--pad);margin:0 calc(var(--pad)*-1);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-nav::-webkit-scrollbar,.id::-webkit-scrollbar,.vids::-webkit-scrollbar{display:none}
+nav::-webkit-scrollbar,.id::-webkit-scrollbar{display:none}
 nav a{flex:none;display:block;padding:18px 0 15px;text-decoration:none;font-weight:600;font-size:16px;border-bottom:3px solid transparent;color:var(--soft)}
 nav a:hover,nav a.on{color:var(--ink)}
 nav a.on{border-color:var(--ink)}
@@ -93,8 +93,9 @@ dialog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6
  main{margin:0;padding-bottom:110px}
  nav{gap:22px}
  section{padding-top:32px}
- .vids{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(43vw,230px);gap:12px;margin:16px calc(var(--pad)*-1) 0;padding:0 var(--pad);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--pad);scrollbar-width:none}
- .vid{scroll-snap-align:start}
+ .vids{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+ .vids:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr);gap:8px}
+ .vids:has(>:nth-child(3):last-child) i{width:36px;height:36px}.vids:has(>:nth-child(3):last-child) i::after{left:14px;top:11px;border-width:7px 0 7px 11px}
  .vid i{width:44px;height:44px}.vid i::after{left:17px;top:14px;border-width:8px 0 8px 13px}
  dl div{grid-template-columns:1fr;gap:2px}
  .dock{position:fixed;inset:auto 0 0;z-index:3;background:var(--sun);padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:block;transform:translateY(100%);visibility:hidden;transition:transform .2s,visibility .2s}
@@ -137,6 +138,6 @@ dialog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6
 
 <!-- All text and the video list live in data.js. Edit them at /hanuredit-portfolio/edit/ -->
 <script>document.write('<script src="data.js?t='+Math.floor(Date.now()/30000)+'"><\/script>')</script>
-<script src="page.js?v=5"></script>
+<script src="page.js?v=6"></script>
 </body>
 </html>
